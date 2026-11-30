@@ -38,6 +38,7 @@ const isAbort = (err: unknown) =>
 
 const NO_PICKER =
   "Your files are kept in this browser. Use Export vault or Backup to get them out.";
+const NO_PICKER_RESUME = "Resuming a switch into a folder needs a browser with a folder picker.";
 
 /**
  * Vault settings (ADR 0001 § 11.1-2): where files are kept, pick a folder, switch back, resume.
@@ -104,7 +105,8 @@ export function VaultSettingsCard() {
       }
     } finally {
       abort.current = null;
-      setPending(await pendingVaultSwitch());
+      // A failed read here must not replace the outcome already shown above.
+      await pendingVaultSwitch().then(setPending, () => {});
     }
   };
 
@@ -135,6 +137,9 @@ export function VaultSettingsCard() {
           Files are kept <span className="font-medium">{folder ?? "in this browser"}</span>
         </p>
         {!picker && !folder ? <p className="text-sm text-muted-foreground">{NO_PICKER}</p> : null}
+        {!picker && pending?.to === "folder" ? (
+          <p className="text-sm text-muted-foreground">{NO_PICKER_RESUME}</p>
+        ) : null}
         <ReadOnlyNote reason={blocked} />
         {pending && !busy ? (
           <p className="text-sm text-muted-foreground">
@@ -145,7 +150,7 @@ export function VaultSettingsCard() {
         <div className="flex flex-wrap gap-2">
           {pending ? (
             <Button
-              disabled={held}
+              disabled={held || (pending.to === "folder" && !picker)}
               onClick={() => {
                 if (pending.to === "opfs") {
                   void runSwitch(switchVaultToOpfs, "this browser");

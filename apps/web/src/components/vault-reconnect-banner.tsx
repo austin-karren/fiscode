@@ -10,6 +10,7 @@ import {
 // ADR 0001 § 11.1. Shown on every page while the picked folder is not granted.
 export function VaultReconnectBanner() {
   const [perm, setPerm] = useState<VaultPermission | "unknown">("unknown");
+  const [note, setNote] = useState<string>();
 
   useEffect(() => {
     let live = true;
@@ -33,15 +34,22 @@ export function VaultReconnectBanner() {
       role="alert"
       className="mb-4 flex flex-wrap items-center gap-3 rounded-md border border-destructive/40 bg-destructive/5 px-3 py-2 text-sm"
     >
-      <span className="flex-1">Reconnect to see your files</span>
+      <span className="grid flex-1 gap-0.5">
+        <span>Reconnect to see your files</span>
+        {note ? <span className="text-muted-foreground">{note}</span> : null}
+      </span>
       <Button
         size="sm"
         onClick={() => {
-          // requestVaultPermission must be the first await, or Chromium drops the gesture.
-          void (async () => {
-            const next = await requestVaultPermission();
-            setPerm(next);
-          })();
+          // requestVaultPermission must be the first call in this handler (no await before it),
+          // or Chromium drops the user gesture.
+          requestVaultPermission().then(
+            (next) => {
+              setPerm(next);
+              setNote(next === "granted" ? undefined : "Still not connected.");
+            },
+            () => setNote("Still not connected."),
+          );
         }}
       >
         Reconnect

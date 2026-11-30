@@ -57,6 +57,31 @@ describe("VaultSettingsCard (ADR 0001 § 11.2)", () => {
     expect(screen.queryByRole("button", { name: "Pick folder" })).toBeNull();
   });
 
+  it("shows the no-picker line for a picked folder when the browser has no picker", async () => {
+    // Demo: an older folder pick, now opened in a browser without showDirectoryPicker.
+    vault.picker = false;
+    vault.folder = "fiscode-walk";
+    render(<VaultSettingsCard />);
+    await act(async () => {});
+    expect(screen.getByText("fiscode-walk")).toBeInTheDocument();
+    expect(
+      screen.queryByText(
+        "Your files are kept in this browser. Use Export vault or Backup to get them out.",
+      ),
+    ).toBeNull();
+  });
+
+  it("disables Resume into a folder, with a reason, when the browser has no picker", async () => {
+    vault.picker = false;
+    vault.pending = { to: "folder", done: 0 };
+    render(<VaultSettingsCard />);
+    await act(async () => {});
+    expect(screen.getByRole("button", { name: "Resume switch" })).toBeDisabled();
+    expect(
+      screen.getByText("Resuming a switch into a folder needs a browser with a folder picker."),
+    ).toBeInTheDocument();
+  });
+
   it("offers Resume switch for a pending switch, and holds it while migration runs", async () => {
     vault.pending = { to: "opfs", done: 3 };
     vault.migration = { phase: "migrating" };
