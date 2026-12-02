@@ -19,7 +19,16 @@ import { BookOpen, Code } from "lucide-react";
 
 import { useRef } from "react";
 
+import { formatBuildVersion } from "../lib/build-version";
 import { MAIN_ID, NAV_GROUPS, isNavItemActive } from "../lib/nav";
+
+// The globals come from vite.config.ts `define`; the guards keep unit tests (no define) working.
+const BUILD_VERSION = formatBuildVersion({
+  vercelSha: typeof __BUILD_VERCEL_SHA__ === "undefined" ? undefined : __BUILD_VERCEL_SHA__,
+  gitSha: typeof __BUILD_GIT_SHA__ === "undefined" ? undefined : __BUILD_GIT_SHA__,
+  builtAt: typeof __BUILD_TIME__ === "undefined" ? new Date(0).toISOString() : __BUILD_TIME__,
+  isDev: import.meta.env.DEV,
+});
 
 const EXTERNAL_LINKS = [
   { href: "https://docs.fiscode.app", label: "Docs", icon: BookOpen },
@@ -168,6 +177,14 @@ export function AppSidebar() {
         <div className="overflow-hidden whitespace-nowrap transition-[max-height] duration-150 delay-300 max-h-8 group-data-[collapsible=icon]:max-h-0 group-data-[collapsible=icon]:duration-75 group-data-[collapsible=icon]:delay-0">
           <div className="px-2 py-1 text-xs text-muted-foreground opacity-100 transition-discrete duration-150 delay-300 group-data-[collapsible=icon]:opacity-0 group-data-[collapsible=icon]:duration-75 group-data-[collapsible=icon]:delay-0">
             local-only · CSV is source of truth
+          </div>
+        </div>
+        <div className="overflow-hidden whitespace-nowrap transition-[max-height] duration-150 delay-300 max-h-6 group-data-[collapsible=icon]:max-h-0 group-data-[collapsible=icon]:duration-75 group-data-[collapsible=icon]:delay-0">
+          <div
+            data-testid="build-version"
+            className="select-text px-2 pb-1 text-[10px] text-muted-foreground opacity-100 transition-discrete duration-150 delay-300 group-data-[collapsible=icon]:opacity-0 group-data-[collapsible=icon]:duration-75 group-data-[collapsible=icon]:delay-0"
+          >
+            {BUILD_VERSION}
           </div>
         </div>
       </SidebarFooter>
