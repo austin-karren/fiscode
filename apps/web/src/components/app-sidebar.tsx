@@ -26,7 +26,7 @@ import { MAIN_ID, NAV_GROUPS, isNavItemActive } from "../lib/nav";
 const BUILD_VERSION = formatBuildVersion({
   vercelSha: typeof __BUILD_VERCEL_SHA__ === "undefined" ? undefined : __BUILD_VERCEL_SHA__,
   gitSha: typeof __BUILD_GIT_SHA__ === "undefined" ? undefined : __BUILD_GIT_SHA__,
-  builtAt: typeof __BUILD_TIME__ === "undefined" ? new Date(0).toISOString() : __BUILD_TIME__,
+  builtAt: typeof __BUILD_TIME__ === "undefined" ? undefined : __BUILD_TIME__,
   isDev: import.meta.env.DEV,
 });
 
