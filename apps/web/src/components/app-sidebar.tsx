@@ -150,7 +150,7 @@ export function AppSidebar() {
           icon mode — the links shrink to icon-only via SidebarMenuButton's
           collapsible behavior; the tagline fades out with the wordmark's
           asymmetric timing (out fast on collapse, in late on expand). */}
-      <SidebarFooter className="gap-0 border-t border-sidebar-border">
+      <SidebarFooter className="gap-0 border-t border-sidebar-border group-data-[collapsible=icon]:px-0">
         <SidebarGroup className="py-1">
           <SidebarGroupLabel className="group-data-[collapsible=icon]:pointer-events-none">
             Reference
