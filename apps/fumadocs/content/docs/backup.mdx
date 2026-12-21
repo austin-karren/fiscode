@@ -57,6 +57,40 @@ fiscode-backup-2026-11-21.zip
   and time, so a diff of the decrypted zips shows only real changes. The encrypted files always
   differ: age encrypts each one with a new random key.
 
+## Restoring into an empty browser
+
+fiscode keeps its data in the browser, and a browser keeps it per profile and per address:
+`localhost` and `www.fiscode.app` are different places, and so are two profiles. A new place starts
+empty, and nothing carries over by itself. On the setup screen of an empty fiscode you can restore from:
+
+- **A backup** (`.zip.age`, or a `.zip` already decrypted): rows, history and document files.
+  **Restore from backup** asks for the passphrase.
+- **A CSV** (**Choose a CSV file**): rows and history, no document files.
+- **A vault folder** (**Restore from a folder**, Chromium on a desktop): the newest
+  `exports/fiscode-full-backup-<date>.csv` in the folder you choose. It brings rows and history,
+  not document files. Use a backup for those.
+
+Moving to another address is the same: make a backup on the old one, then restore it on the new one.
+
+## Keeping a copy in a folder
+
+If you picked a vault folder (**Vault** on the dashboard), fiscode keeps the folder current, so the folder
+alone can rebuild the app:
+
+- **Back up everything** also saves the encrypted `.zip.age` in the folder's `backups/`, and the
+  latest full CSV in `exports/`.
+- **When fiscode starts**, it rewrites the latest full CSV in `exports/` if the folder is already
+  allowed, with no prompt. A folder whose permission has lapsed is skipped until you reconnect it.
+- The passphrase is used to encrypt and is never stored, so only a backup you make yourself is
+  encrypted. The CSV in the folder is plain text, like any CSV export.
+
+## Persistent storage
+
+fiscode asks the browser to keep its data even when the device runs short of space, and the
+dashboard's **Browser storage** card shows the answer: protected, not protected, or that the browser
+can't tell. Browsers decide this themselves (often from how much you use the site), so "not
+protected" is common on a new profile. A backup or a vault folder is the real insurance.
+
 ## Restoring
 
 fiscode asks for the backup's passphrase first.
