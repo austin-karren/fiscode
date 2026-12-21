@@ -589,6 +589,39 @@ export const createBackup = async (options: {
   };
 };
 
+/** The vault folder's backups/ path for an encrypted backup. */
+export const folderBackupPath = (fileName: string): string => `backups/${fileName}`;
+
+/**
+ * A local copy for the vault folder (deliverable: the folder alone can rebuild the app). Writes
+ * the full CSV to `exports/fiscode-full-backup-<date>.csv` (skipped when that file already holds
+ * these bytes), and, when a backup is given, the encrypted file to `backups/`. The vault lock is
+ * held, so the rows are consistent. The passphrase is not an input here: encrypt first with
+ * `createBackup` and pass its blob. Returns what was written.
+ */
+export const writeLocalCopy = async (
+  options: { backup?: { blob: Blob; fileName: string }; createdAt?: string } = {},
+): Promise<{ csv: string | undefined; backup: string | undefined }> => {
+  assertVaultWritable();
+  return withVaultLock(async () => {
+    const store = getVaultStore();
+    const bundle = await buildBundle({ includeDeleted: true, includeHistory: true });
+    const date = isoFromDate(new Date(options.createdAt ?? new Date().toISOString()));
+    const path = `exports/${exportFileName({ scope: "full" }, date)}`;
+    const bytes = strToU8(exportBundle(bundle, { scope: "full" }));
+    const blob = new Blob([part(bytes)], { type: "text/csv" });
+    const current = await store.read(path);
+    const same = current !== undefined && (await sha256Hex(current)) === (await sha256Hex(blob));
+    if (!same) await store.write(path, blob);
+    let backup: string | undefined;
+    if (options.backup) {
+      backup = folderBackupPath(options.backup.fileName);
+      await store.write(backup, options.backup.blob);
+    }
+    return { csv: same ? undefined : path, backup };
+  });
+};
+
 export type BackupFile =
   | {
       ok: true;

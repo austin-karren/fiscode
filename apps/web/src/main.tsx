@@ -4,6 +4,7 @@ import { createRoot } from "react-dom/client";
 
 import "./index.css";
 import { boot, prepareVault, runVaultStartup } from "@fiscode/db";
+import { refreshLocalCopyOnBoot } from "./lib/local-copy";
 import { ThemeProvider } from "@fiscode/ui/components/theme";
 
 import { router } from "./router";
@@ -20,7 +21,7 @@ boot().then(async () => {
   // Documents is read-only from the first paint while the vault migration is still to run
   // (ADR 0001 § 10); the job itself, and journal recovery, run in the background below.
   await prepareVault();
-  void runVaultStartup();
+  void runVaultStartup().then(refreshLocalCopyOnBoot);
 
   // Hydrate the in-memory tax-config overlay from the on-disk cache before
   // the first render so estimates use the freshest numbers we have.
