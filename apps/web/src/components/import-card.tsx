@@ -23,11 +23,12 @@ import {
   type ImportPlan,
 } from "@fiscode/csv";
 import { buildBundle, importBundle } from "@fiscode/db";
-import { CircleAlert, Upload } from "lucide-react";
+import { CircleAlert, FolderOpen, Upload } from "lucide-react";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { ReadOnlyNote } from "./read-only-note";
 import { useVaultReadOnly } from "../lib/vault-migration";
+import { canChooseFolder, chooseFolder, latestFolderCsv } from "../lib/vault-folder-restore";
 import { SectionTitle } from "./section-title";
 
 type ReadableFile = Extract<ImportFile, { ok: true }>;
@@ -105,7 +106,32 @@ export function ImportCard({
 
   const onFile = async (picked: File | undefined) => {
     if (!picked) return;
-    const file = readImportFile(await picked.text());
+    await onText(picked.name, await picked.text());
+  };
+
+  const [folderProblem, setFolderProblem] = useState<string | null>(null);
+  // Restore from a vault folder: the newest full CSV in its exports/ (ADR 0001 § 8).
+  const onFolder = async () => {
+    setFolderProblem(null);
+    try {
+      const csv = await latestFolderCsv(await chooseFolder());
+      if (!csv) {
+        setFolderProblem(
+          "That folder has no fiscode-full-backup CSV in its exports/ folder. Choose the folder fiscode wrote to.",
+        );
+        return;
+      }
+      await onText(csv.name, csv.text);
+    } catch (err) {
+      if (err instanceof DOMException && err.name === "AbortError") return;
+      console.error(err);
+      setFolderProblem(err instanceof Error ? err.message : String(err));
+    }
+  };
+
+  const onText = async (fileName: string, text: string) => {
+    const file = readImportFile(text);
+    const picked = { name: fileName };
     if (!file.ok) {
       setRefused((prev) => ({ fileName: picked.name, file, seq: (prev?.seq ?? 0) + 1 }));
       return;
@@ -214,6 +240,30 @@ export function ImportCard({
             <Upload />
             Choose a CSV file
           </Button>
+          {setup && canChooseFolder() ? (
+            <>
+              <p className="text-sm text-muted-foreground">
+                Or choose the folder fiscode kept a copy in. It restores the newest full CSV in its
+                exports/ folder: your rows and history. Documents stay in the folder.
+              </p>
+              <Button
+                type="button"
+                variant="outline"
+                disabled={!!readOnly}
+                onClick={() => void onFolder()}
+              >
+                <FolderOpen />
+                Restore from a folder
+              </Button>
+              {folderProblem ? (
+                <Alert variant="destructive" className="w-full">
+                  <CircleAlert />
+                  <AlertTitle>Nothing to restore in that folder</AlertTitle>
+                  <AlertDescription>{folderProblem}</AlertDescription>
+                </Alert>
+              ) : null}
+            </>
+          ) : null}
           {refused ? (
             <Refusal key={refused.seq} fileName={refused.fileName} file={refused.file} />
           ) : null}
