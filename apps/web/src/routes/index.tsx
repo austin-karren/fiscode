@@ -31,6 +31,7 @@ import { BackupCard } from "../components/backup-card";
 import { VaultExportCard } from "../components/vault-export-card";
 import { VaultSettingsCard } from "../components/vault-settings-card";
 import { BackupNudge } from "../components/backup-nudge";
+import { PersistentStorageNote } from "../components/persistent-storage-note";
 import { InfoTooltip } from "../components/info-tooltip";
 import { UtahPrepaymentLine } from "../components/utah-prepayment-line";
 import { formatDate } from "../lib/format-date";
@@ -295,6 +296,7 @@ function Dashboard() {
         <BackupCard />
         <VaultSettingsCard />
         <VaultExportCard />
+        <PersistentStorageNote />
         <BackupNudge />
       </section>
     </Page>
