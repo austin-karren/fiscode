@@ -14,6 +14,7 @@ vi.mock("@fiscode/db", () => ({
   )({ phase: "done" }),
   onVaultMigrationState: () => () => {},
   buildBundle: vi.fn(async () => ({})),
+  pickedFolderName: vi.fn(() => undefined),
 }));
 vi.mock("@fiscode/backup", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@fiscode/backup")>()),
@@ -21,6 +22,7 @@ vi.mock("@fiscode/backup", async (importOriginal) => ({
   readBackup: vi.fn(),
   planBackupRestore: vi.fn(),
   restoreBackup: vi.fn(async () => ({ shortened: [], foldersShortened: [] })),
+  writeLocalCopy: vi.fn(async () => ({})),
 }));
 
 import { createBackup, planBackupRestore, readBackup, restoreBackup } from "@fiscode/backup";

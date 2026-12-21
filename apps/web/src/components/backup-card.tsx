@@ -24,11 +24,12 @@ import {
   planBackupRestore,
   readBackup,
   restoreBackup,
+  writeLocalCopy,
   type BackupFile,
   type BackupProgress,
 } from "@fiscode/backup";
 import { BackupFileCorruptError, BackupPassphraseError } from "@fiscode/core";
-import { buildBundle } from "@fiscode/db";
+import { buildBundle, pickedFolderName } from "@fiscode/db";
 import { downloadBlob, passphraseStrength, progressLine, shortenedLines } from "../lib/backup-view";
 import { errorLine, formatBytes } from "../lib/documents-view";
 import { formatDateTime } from "../lib/format-date";
@@ -171,8 +172,21 @@ function BackupBody({ onDone }: { onDone: () => void }) {
         onProgress: setProgress,
       });
       downloadBlob(blob, fileName);
+      // With a vault folder, the folder keeps this backup and the latest CSV too.
+      let kept: string | undefined;
+      if (pickedFolderName()) {
+        try {
+          await writeLocalCopy({ backup: { blob, fileName } });
+          kept = pickedFolderName();
+        } catch (err) {
+          console.warn("local copy", err);
+          toast.error(
+            "The download worked, but the folder copy did not. Check the folder in Vault.",
+          );
+        }
+      }
       const without = new Set(manifest.missing.flatMap((m) => m.documentIds)).size;
-      toast.success(`Backed up to ${fileName}.`, {
+      toast.success(`Backed up to ${fileName}${kept ? ` and ${kept}/backups` : ""}.`, {
         description:
           without > 0
             ? `${without} ${without === 1 ? "document has" : "documents have"} no file on this device and ${without === 1 ? "is" : "are"} backed up without it.`
