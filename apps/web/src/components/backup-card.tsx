@@ -180,7 +180,9 @@ function BackupBody({ onDone }: { onDone: () => void }) {
           kept = pickedFolderName();
         } catch (err) {
           console.warn("local copy", err);
-          toast.error("The download worked, but the folder copy did not. Check the folder in Vault.");
+          toast.error(
+            "The download worked, but the folder copy did not. Check the folder in Vault.",
+          );
         }
       }
       const without = new Set(manifest.missing.flatMap((m) => m.documentIds)).size;
