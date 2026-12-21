@@ -150,7 +150,7 @@ export function AppSidebar() {
           icon mode — the links shrink to icon-only via SidebarMenuButton's
           collapsible behavior; the tagline fades out with the wordmark's
           asymmetric timing (out fast on collapse, in late on expand). */}
-      <SidebarFooter className="gap-0 border-t border-sidebar-border group-data-[collapsible=icon]:px-0">
+      <SidebarFooter className="gap-0 border-t border-sidebar-border px-0">
         <SidebarGroup className="py-1">
           <SidebarGroupLabel className="group-data-[collapsible=icon]:pointer-events-none">
             Reference
@@ -175,14 +175,14 @@ export function AppSidebar() {
         </SidebarGroup>
         <ThemeControl />
         <div className="overflow-hidden whitespace-nowrap transition-[max-height] duration-150 delay-300 max-h-8 group-data-[collapsible=icon]:max-h-0 group-data-[collapsible=icon]:duration-75 group-data-[collapsible=icon]:delay-0">
-          <div className="px-2 py-1 text-xs text-muted-foreground opacity-100 transition-discrete duration-150 delay-300 group-data-[collapsible=icon]:opacity-0 group-data-[collapsible=icon]:duration-75 group-data-[collapsible=icon]:delay-0">
+          <div className="px-4 py-1 text-xs text-muted-foreground opacity-100 transition-discrete duration-150 delay-300 group-data-[collapsible=icon]:opacity-0 group-data-[collapsible=icon]:duration-75 group-data-[collapsible=icon]:delay-0">
             local-only · CSV is source of truth
           </div>
         </div>
         <div className="overflow-hidden whitespace-nowrap transition-[max-height] duration-150 delay-300 max-h-6 group-data-[collapsible=icon]:max-h-0 group-data-[collapsible=icon]:duration-75 group-data-[collapsible=icon]:delay-0">
           <div
             data-testid="build-version"
-            className="select-text px-2 pb-1 text-[10px] text-muted-foreground opacity-100 transition-discrete duration-150 delay-300 group-data-[collapsible=icon]:opacity-0 group-data-[collapsible=icon]:duration-75 group-data-[collapsible=icon]:delay-0"
+            className="select-text px-4 pb-1 text-[10px] text-muted-foreground opacity-100 transition-discrete duration-150 delay-300 group-data-[collapsible=icon]:opacity-0 group-data-[collapsible=icon]:duration-75 group-data-[collapsible=icon]:delay-0"
           >
             {BUILD_VERSION}
           </div>
