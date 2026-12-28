@@ -15,6 +15,7 @@ import {
   wantColor,
   type Column,
 } from "./format.ts";
+import { postEnvelope } from "./api-client.ts";
 import { enqueueWrite, listAppliedWrites, listPendingWrites } from "./inbox.ts";
 
 export type Io = {
@@ -678,26 +679,21 @@ export const run = async (argv: string[], io: Io): Promise<number> => {
     }
     const api = v("api") ?? io.env.FISCODE_WRITE_API;
     if (api) {
-      const headers: Record<string, string> = { "content-type": "application/json" };
-      if (io.env.FISCODE_WRITE_TOKEN)
-        headers.authorization = `Bearer ${io.env.FISCODE_WRITE_TOKEN}`;
-      let res: Response;
-      try {
-        res = await io.fetch(new URL("/local-api/writes", api), {
-          method: "POST",
-          headers,
-          body: JSON.stringify(envelope),
-        });
-      } catch (err) {
-        throw new RuntimeError(
-          `cannot reach ${api} (${err instanceof Error ? err.message : String(err)}). Is \`fiscode-write serve\` running?`,
-        );
+      const res = await postEnvelope(
+        { baseURL: api, token: io.env.FISCODE_WRITE_TOKEN, fetchImpl: io.fetch },
+        envelope,
+      );
+      if (!res.ok) {
+        const f = res.failure;
+        if (f.kind === "network")
+          throw new RuntimeError(
+            `cannot reach ${api} (${f.message}). Is \`fiscode-write serve\` running?`,
+          );
+        if (f.kind === "auth")
+          throw new RuntimeError(`${api} refused the token. Set FISCODE_WRITE_TOKEN`);
+        if (f.kind === "rejected") throw new UsageError(`the API rejected the write: ${f.message}`);
+        throw new RuntimeError(`the API answered ${f.status}`);
       }
-      if (res.status === 401)
-        throw new RuntimeError(`${api} refused the token. Set FISCODE_WRITE_TOKEN`);
-      if (res.status === 400)
-        throw new UsageError(`the API rejected the write: ${await res.text()}`);
-      if (!res.ok) throw new RuntimeError(`the API answered ${res.status}`);
     } else {
       try {
         enqueueWrite(inbox, envelope);

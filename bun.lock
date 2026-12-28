@@ -211,6 +211,7 @@
         "fiscode-write": "./bin/fiscode-write.ts",
       },
       "dependencies": {
+        "@better-fetch/fetch": "^1.3.3",
         "@fiscode/core": "workspace:*",
         "@fiscode/db": "workspace:*",
         "hono": "^4.13.19",

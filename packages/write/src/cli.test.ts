@@ -238,3 +238,43 @@ describe("lists", () => {
     );
   });
 });
+
+describe("--api transport (better-fetch)", () => {
+  const api = (status: number, body: unknown, seen?: Request[]) =>
+    (async (input: RequestInfo | URL, init?: RequestInit) => {
+      seen?.push(new Request(input, init));
+      return new Response(JSON.stringify(body), {
+        status,
+        headers: { "content-type": "application/json" },
+      });
+    }) as typeof fetch;
+  const post = (f: typeof fetch, env: Record<string, string> = {}) =>
+    exec(["client", "add", "Acme", "--api", "http://127.0.0.1:3011"], { fetch: f, env });
+
+  it("posts with the bearer token and reports the id", async () => {
+    const seen: Request[] = [];
+    const r = await post(api(201, { ok: true, id: "write_1" }, seen), {
+      FISCODE_WRITE_TOKEN: "t0k",
+    });
+    expect(r.code).toBe(0);
+    expect(seen[0]!.url).toBe("http://127.0.0.1:3011/local-api/writes");
+    expect(seen[0]!.headers.get("authorization")).toBe("Bearer t0k");
+  });
+  it("maps 401, 400, 500 and network failure to actionable errors", async () => {
+    const e401 = await post(api(401, { error: "unauthorized" }));
+    expect([e401.code, e401.err]).toEqual([1, expect.stringContaining("FISCODE_WRITE_TOKEN")]);
+    const e400 = await post(api(400, { error: "bad op" }));
+    expect([e400.code, e400.err]).toEqual([2, expect.stringContaining("bad op")]);
+    const e500 = await post(api(500, { error: "boom" }));
+    expect([e500.code, e500.err]).toEqual([1, expect.stringContaining("500")]);
+    const down = await post((async () => {
+      throw new TypeError("connect ECONNREFUSED");
+    }) as typeof fetch);
+    expect([down.code, down.err]).toEqual([1, expect.stringContaining("serve")]);
+  });
+  it("does not retry a failed write", async () => {
+    const seen: Request[] = [];
+    await post(api(500, { error: "x" }, seen));
+    expect(seen).toHaveLength(1);
+  });
+});
