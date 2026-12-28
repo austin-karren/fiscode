@@ -1,3 +1,4 @@
+import { createFetch, createSchema } from "@better-fetch/fetch";
 import {
   applyWriteEnvelope,
   isNotFound,
@@ -7,15 +8,26 @@ import {
   type VaultDirHandle,
   type WriteEnvelope,
 } from "@fiscode/db";
+import { z } from "zod";
 
 declare const __FISCODE_WRITE_TOKEN__: string;
 
-const PENDING = "/local-api/writes/pending";
+const writeToken = (): string =>
+  typeof __FISCODE_WRITE_TOKEN__ === "string" ? __FISCODE_WRITE_TOKEN__ : "";
 
-const writeHeaders = (): HeadersInit => {
-  const token = typeof __FISCODE_WRITE_TOKEN__ === "string" ? __FISCODE_WRITE_TOKEN__ : "";
-  return token ? { authorization: `Bearer ${token}` } : {};
-};
+const pendingSchema = z.object({
+  writes: z.array(z.unknown()).optional(),
+  failed: z.array(z.string()).optional(),
+});
+
+const localWriteApi = createFetch({
+  baseURL: "/local-api",
+  auth: { type: "Bearer", token: writeToken },
+  schema: createSchema({
+    "/writes/pending": { output: pendingSchema },
+    "@post/writes/:id/ack": { output: z.object({ ok: z.boolean() }) },
+  }),
+});
 
 const readJsonFile = async (dir: VaultDirHandle, name: string): Promise<unknown> => {
   const file = await (await dir.getFileHandle(name)).getFile();
@@ -43,11 +55,10 @@ const moveFile = async (fromDir: VaultDirHandle, toDir: VaultDirHandle, name: st
 /** Pending envelopes from the local write API, when this origin serves it. */
 export const pendingFromLocalApi = async (): Promise<WriteEnvelope[]> => {
   try {
-    const res = await fetch(PENDING, { cache: "no-store", headers: writeHeaders() });
-    if (!res.ok) return [];
-    const body = (await res.json()) as { writes?: unknown[] };
+    const { data, error } = await localWriteApi("/writes/pending", { cache: "no-store" });
+    if (error || !data) return [];
     const envelopes: WriteEnvelope[] = [];
-    for (const row of body.writes ?? []) {
+    for (const row of data.writes ?? []) {
       try {
         envelopes.push(parseWriteEnvelope(row));
       } catch {
@@ -62,9 +73,10 @@ export const pendingFromLocalApi = async (): Promise<WriteEnvelope[]> => {
 
 export const ackLocalApi = async (id: string): Promise<void> => {
   try {
-    await fetch(`/local-api/writes/${encodeURIComponent(id)}/ack`, {
-      method: "POST",
-      headers: writeHeaders(),
+    // Encoding stays in this wrapper. better-fetch applies encodeURIComponent to `:id`.
+    await localWriteApi("/@post/writes/:id/ack", {
+      params: { id },
+      cache: "no-store",
     });
   } catch {
     // Hosted fiscode.app has no local API; the vault folder path acks instead.
