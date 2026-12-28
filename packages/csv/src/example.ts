@@ -128,6 +128,25 @@ export const exampleBundle = (): Bundle => ({
       deletedAt: null,
     },
   ],
+  // Unpaid: not cash income. Tax estimates ignore this row until it is marked paid.
+  invoices: [
+    {
+      id: "inv_01HXSP00INVOICE000001",
+      number: "INV-2026-12-001",
+      clientId: "cl_01HXSP00CLIENT0000001",
+      amountCents: 300_00,
+      issuedDate: "2026-12-21",
+      dueDate: "2027-01-20",
+      paymentMethod: "check",
+      notes: "Net 30. Paid by check when received.",
+      status: "unpaid",
+      paidDate: null,
+      incomeId: null,
+      createdAt: EXAMPLE_FIXED_TIMESTAMP,
+      updatedAt: EXAMPLE_FIXED_TIMESTAMP,
+      deletedAt: null,
+    },
+  ],
   timeEntries: [
     {
       id: "te_01HXSP00TIME000000001",

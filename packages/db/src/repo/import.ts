@@ -11,6 +11,7 @@ import {
   history as historyTable,
   homeOffice,
   income,
+  invoice,
   mileage,
   profile,
   retirementContribution,
@@ -130,6 +131,7 @@ export const importBundleQueries = async (
       db.delete(spouse),
       db.delete(client),
       db.delete(income),
+      db.delete(invoice),
       db.delete(timeEntry),
       db.delete(vehicle),
       db.delete(mileage),
@@ -164,6 +166,7 @@ const isEmptyBundle = (b: Bundle): boolean =>
     b.spouses,
     b.clients,
     b.income,
+    b.invoices,
     b.timeEntries,
     b.vehicles,
     b.mileage,
@@ -191,6 +194,7 @@ const insertQueries = (
   for (const row of bundle.spouses) add(db.insert(spouse).values(row));
   for (const row of bundle.clients) add(db.insert(client).values(row));
   for (const row of bundle.income) add(db.insert(income).values(row));
+  for (const row of bundle.invoices) add(db.insert(invoice).values(row));
   for (const row of bundle.timeEntries) add(db.insert(timeEntry).values(row));
   for (const row of bundle.vehicles) add(db.insert(vehicle).values(row));
   for (const row of bundle.mileage) add(db.insert(mileage).values(row));

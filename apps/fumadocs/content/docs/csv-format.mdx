@@ -5,7 +5,7 @@ icon: FileText
 ---
 
 CSV is the canonical format for fiscode data. One file holds all the data you entered, laid out as
-**one small table per record type**: profile, clients, income, expenses and so on. It is meant to be opened in
+**one small table per record type**: profile, clients, income, invoices, expenses and so on. It is meant to be opened in
 Excel, Google Sheets or Numbers and read by a person, and to load back into fiscode without losing
 anything.
 
@@ -62,14 +62,14 @@ data are the same bytes. The export date is in the file name instead.
 
 ### What is in the file, and what is not
 
-| In fiscode                                    | Full export              | Yearly export           |
-| --------------------------------------------- | ------------------------ | ----------------------- |
-| Profile, clients, vehicles                    | yes                      | yes                     |
-| Income, expenses, mileage, time, retirement   | yes                      | rows dated in that year |
-| Entity, spouse and home-office spans          | yes                      | spans that overlap it   |
-| Deleted rows                                  | yes, in their own tables | no                      |
-| Edit history (the log behind `/history`)      | yes                      | no                      |
-| Downloaded tax figures (the `/tax-data` page) | no                       | no                      |
+| In fiscode                                            | Full export              | Yearly export           |
+| ----------------------------------------------------- | ------------------------ | ----------------------- |
+| Profile, clients, vehicles                            | yes                      | yes                     |
+| Income, invoices, expenses, mileage, time, retirement | yes                      | rows dated in that year |
+| Entity, spouse and home-office spans                  | yes                      | spans that overlap it   |
+| Deleted rows                                          | yes, in their own tables | no                      |
+| Edit history (the log behind `/history`)              | yes                      | no                      |
+| Downloaded tax figures (the `/tax-data` page)         | no                       | no                      |
 
 The downloaded tax figures are a cache. fiscode fetches them again by itself, so they are never
 exported.

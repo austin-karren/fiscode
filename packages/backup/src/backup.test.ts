@@ -132,7 +132,7 @@ describe("backup: layout and manifest (format 2, the vault layout)", () => {
       format: "fiscode-vault",
       formatVersion: 2,
       writtenAt: CREATED,
-      app: { csvSchema: "v6", build: "dev" },
+      app: { csvSchema: "v7", build: "dev" },
       missing: [],
     });
     // Every live document at its row's vault_path, one copy each, even with shared bytes (D12).

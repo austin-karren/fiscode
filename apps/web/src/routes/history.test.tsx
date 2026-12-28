@@ -62,6 +62,7 @@ const emptyBundle = {
   spouses: [],
   clients: [],
   income: [],
+  invoices: [],
   timeEntries: [],
   vehicles: [],
   mileage: [],

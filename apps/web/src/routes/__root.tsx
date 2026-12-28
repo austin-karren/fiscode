@@ -12,6 +12,7 @@ import { NotFoundEmpty } from "../components/empty-states/not-found";
 import { SetupRequiredEmpty } from "../components/empty-states/setup-required";
 import { Page } from "../components/page";
 import { VaultMigrationBanner } from "../components/vault-migration-banner";
+import { PendingWritesBanner } from "../components/pending-writes-banner";
 import { VaultReconnectBanner } from "../components/vault-reconnect-banner";
 import { MAIN_ID, routeLabel } from "../lib/nav";
 
@@ -89,6 +90,7 @@ function RootLayout() {
           >
             <VaultMigrationBanner />
             <VaultReconnectBanner />
+            <PendingWritesBanner />
             {needsSetup ? (
               <Page title={routeLabel(pathname)}>
                 <SetupRequiredEmpty />

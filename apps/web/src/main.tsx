@@ -21,7 +21,6 @@ boot().then(async () => {
   // (ADR 0001 § 10); the job itself, and journal recovery, run in the background below.
   await prepareVault();
   void runVaultStartup();
-
   // Hydrate the in-memory tax-config overlay from the on-disk cache before
   // the first render so estimates use the freshest numbers we have.
   await hydrateOverlayFromCache();

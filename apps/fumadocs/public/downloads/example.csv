@@ -1,4 +1,4 @@
-﻿# fiscode export (schema: v6; scope: full)
+﻿# fiscode export (schema: v7; scope: full)
 # Money is in dollars. Dates are YYYY-MM-DD. Import this file at https://fiscode.app to restore it.
 
 # Profile
@@ -23,6 +23,10 @@ record_type,date,client_name,amount,source_type,source_type_label,income_kind,in
 income,2026-01-15,Stable Commission Co,10000.00,1099,1099 self-employment,recurring,Recurring,January retainer,,in_01HXSP00INCOME0000001,cl_01HXSP00CLIENT0000001,2026-06-04T12:00:00.000Z,2026-06-04T12:00:00.000Z,
 income,2026-03-31,Stable Commission Co,3500.00,1099,1099 self-employment,bonus,Bonus,Q1 commission bonus,,in_01HXSP00INCOME0000002,cl_01HXSP00CLIENT0000001,2026-06-04T12:00:00.000Z,2026-06-04T12:00:00.000Z,
 income,2026-07-10,Ad-hoc Consulting,6250.00,1099,1099 self-employment,consulting,Consulting,Q3 engagement,Includes $250 travel reimbursement (deducted separately).,in_01HXSP00INCOME0000003,cl_01HXSP00CLIENT0000002,2026-06-04T12:00:00.000Z,2026-06-04T12:00:00.000Z,
+
+# Invoices
+record_type,invoice_number,client_name,amount,issued_date,due_date,invoice_status,invoice_status_label,paid_date,payment_method,notes,id,client_id,income_id,created_at,updated_at,deleted_at
+invoice,INV-2026-12-001,Stable Commission Co,300.00,2026-12-21,2027-01-20,unpaid,Unpaid,,check,Net 30. Paid by check when received.,inv_01HXSP00INVOICE000001,cl_01HXSP00CLIENT0000001,,2026-06-04T12:00:00.000Z,2026-06-04T12:00:00.000Z,
 
 # Time
 record_type,date,client_name,minutes,hours,description,notes,id,client_id,created_at,updated_at,deleted_at

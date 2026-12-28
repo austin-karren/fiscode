@@ -203,6 +203,24 @@
         "typescript": "catalog:",
       },
     },
+    "packages/write": {
+      "name": "@fiscode/write",
+      "version": "0.0.0",
+      "bin": {
+        "fiscode-write": "./bin/fiscode-write.ts",
+      },
+      "dependencies": {
+        "@fiscode/core": "workspace:*",
+        "@fiscode/db": "workspace:*",
+        "hono": "^4.13.19",
+        "zod": "catalog:",
+      },
+      "devDependencies": {
+        "@fiscode/config": "workspace:*",
+        "typescript": "catalog:",
+        "vitest": "catalog:",
+      },
+    },
   },
   "catalog": {
     "@testing-library/dom": "^10.4.2",
@@ -376,6 +394,8 @@
     "@fiscode/tax": ["@fiscode/tax@workspace:packages/tax"],
 
     "@fiscode/ui": ["@fiscode/ui@workspace:packages/ui"],
+
+    "@fiscode/write": ["@fiscode/write@workspace:packages/write"],
 
     "@floating-ui/core": ["@floating-ui/core@1.8.0", "", { "dependencies": { "@floating-ui/utils": "^0.2.12" } }, "sha512-0CIZ5itps/8x7BG8dEIhs53BvCUH2PCoogtakwRTut+Arm58sJooJ0AuZhLw2HJYIR5cMLNPBSS728sPho2khQ=="],
 

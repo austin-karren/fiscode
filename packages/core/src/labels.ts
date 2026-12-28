@@ -36,6 +36,13 @@ export const INCOME_KIND_LABELS = {
   other: "Other",
 } as const satisfies LabelMap;
 
+export const INVOICE_STATUS_LABELS = {
+  unpaid: "Unpaid",
+  paid: "Paid",
+  void: "Void",
+  overdue: "Overdue",
+} as const satisfies LabelMap;
+
 export const VEHICLE_METHOD_LABELS = {
   standard_mileage: "Standard mileage",
   actual: "Actual expenses",

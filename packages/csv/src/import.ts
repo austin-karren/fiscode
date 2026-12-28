@@ -8,6 +8,7 @@ import {
   type HistoryRow,
   type HomeOfficeRow,
   type IncomeRow,
+  type InvoiceRow,
   type MileageRow,
   type ProfileRow,
   type RetirementContributionRow,
@@ -127,6 +128,24 @@ const rowToBundle = (rows: CsvRow[]): Bundle => {
           updatedAt: r.updated_at ?? "",
           deletedAt: strOrNull(r.deleted_at),
         } satisfies IncomeRow);
+        break;
+      case "invoice":
+        b.invoices.push({
+          id: r.id,
+          number: r.number ?? "",
+          clientId: r.client_id ?? "",
+          amountCents: num(r.amount_cents),
+          issuedDate: r.issued_date ?? r.date ?? "",
+          dueDate: r.due_date ?? "",
+          paymentMethod: strOrNull(r.payment_method),
+          notes: strOrNull(r.notes),
+          status: r.status ?? "unpaid",
+          paidDate: strOrNull(r.paid_date),
+          incomeId: strOrNull(r.income_id),
+          createdAt: r.created_at ?? "",
+          updatedAt: r.updated_at ?? "",
+          deletedAt: strOrNull(r.deleted_at),
+        } satisfies InvoiceRow);
         break;
       case "time_entry":
         b.timeEntries.push({

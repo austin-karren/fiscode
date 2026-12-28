@@ -10,7 +10,7 @@ import { z } from "zod";
 // lay the same fields out as one table per record type, with money in
 // dollars. The importer maps both back to this flat row before validating.
 
-export const CSV_SCHEMA_VERSION = "v6" as const;
+export const CSV_SCHEMA_VERSION = "v7" as const;
 
 export const recordTypeSchema = z.enum([
   "profile",
@@ -18,6 +18,7 @@ export const recordTypeSchema = z.enum([
   "spouse",
   "client",
   "income",
+  "invoice",
   "time_entry",
   "vehicle",
   "mileage",
@@ -93,7 +94,7 @@ export const csvRowSchema = z.object({
   default_rate_cents: optInt,
   default_commission_rate_basis_points: optInt,
 
-  // income / expense / time / mileage
+  // income / expense / time / mileage / invoice
   date: optStr,
   client_id: optStr,
   amount_cents: optInt,
@@ -101,6 +102,13 @@ export const csvRowSchema = z.object({
   kind: optStr,
   description: optStr,
   notes: optStr,
+  number: optStr,
+  issued_date: optStr,
+  due_date: optStr,
+  paid_date: optStr,
+  payment_method: optStr,
+  status: optStr,
+  income_id: optStr,
   category: optStr,
   reason: optStr,
   flag_for_section_179: optBool,
@@ -212,6 +220,13 @@ export const CSV_COLUMNS: ReadonlyArray<keyof CsvRow> = [
   "kind",
   "description",
   "notes",
+  "number",
+  "issued_date",
+  "due_date",
+  "paid_date",
+  "payment_method",
+  "status",
+  "income_id",
   "category",
   "reason",
   "flag_for_section_179",
@@ -266,4 +281,12 @@ export const CSV_COLUMNS: ReadonlyArray<keyof CsvRow> = [
 ];
 
 /** Schema markers this build can read. A file with any other marker is refused. */
-export const READABLE_SCHEMA_VERSIONS: readonly string[] = ["v1", "v2", "v3", "v4", "v5", "v6"];
+export const READABLE_SCHEMA_VERSIONS: readonly string[] = [
+  "v1",
+  "v2",
+  "v3",
+  "v4",
+  "v5",
+  "v6",
+  "v7",
+];

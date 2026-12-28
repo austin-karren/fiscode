@@ -7,6 +7,7 @@ import {
   HOME_OFFICE_METHOD_LABELS,
   INCOME_KIND_LABELS,
   INCOME_SOURCE_TYPE_LABELS,
+  INVOICE_STATUS_LABELS,
   isoFromDate,
   labelFor,
   QUARTERLY_METHOD_LABELS,
@@ -62,6 +63,7 @@ const NONE = "none";
 const LINKED_RECORD_NOUN: Record<string, string> = {
   expense: "an expense",
   income: "an income row",
+  invoice: "an invoice",
   mileage: "a mileage trip",
   home_office: "the home office",
   profile: "the tax profile",
@@ -139,6 +141,27 @@ const KINDS: Record<string, KindSpec> = {
       ["notes", "Notes", text],
     ],
     facts: ["date", "clientId", "kind"],
+  },
+  invoice: {
+    noun: "invoice",
+    title: (r, n) =>
+      join(
+        str(r.number),
+        str(r.clientId) ? clientName(r.clientId, n) : undefined,
+        money(r.amountCents),
+      ),
+    fields: [
+      ["number", "Number", text],
+      ["clientId", "Client", clientName],
+      ["amountCents", "Amount", money],
+      ["issuedDate", "Sent", formatDay],
+      ["dueDate", "Due", formatDay],
+      ["status", "Status", labelled(INVOICE_STATUS_LABELS)],
+      ["paidDate", "Received", formatDay],
+      ["paymentMethod", "Payment method", text],
+      ["notes", "Notes", text],
+    ],
+    facts: ["issuedDate", "clientId", "status"],
   },
   expense: {
     noun: "expense",

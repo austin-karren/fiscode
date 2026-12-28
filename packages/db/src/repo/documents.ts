@@ -51,6 +51,7 @@ import {
   history as historyTable,
   homeOffice,
   income,
+  invoice,
   mileage,
   profile,
   vehicle,
@@ -941,6 +942,18 @@ const recordFor = async (
       id,
       date: r.date,
       label: `${r.date} · ${labelFor(EXPENSE_CATEGORY_LABELS, r.category)} · ${money(r.amountCents)}`,
+      amountCents: r.amountCents,
+      deletedAt: r.deletedAt,
+    };
+  }
+  if (recordType === "invoice") {
+    const [r] = await db.select().from(invoice).where(eq(invoice.id, id)).limit(1);
+    if (!r) return undefined;
+    return {
+      recordType,
+      id,
+      date: r.issuedDate,
+      label: `${r.issuedDate} · ${r.number} · ${money(r.amountCents)}`,
       amountCents: r.amountCents,
       deletedAt: r.deletedAt,
     };

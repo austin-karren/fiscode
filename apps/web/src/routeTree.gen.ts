@@ -16,6 +16,7 @@ import { Route as ExpensesRouteImport } from './routes/expenses'
 import { Route as HistoryRouteImport } from './routes/history'
 import { Route as HomeOfficeRouteImport } from './routes/home-office'
 import { Route as IncomeRouteImport } from './routes/income'
+import { Route as InvoicesRouteImport } from './routes/invoices'
 import { Route as MileageRouteImport } from './routes/mileage'
 import { Route as PaymentsRouteImport } from './routes/payments'
 import { Route as ProfileRouteImport } from './routes/profile'
@@ -60,6 +61,11 @@ const HomeOfficeRoute = HomeOfficeRouteImport.update({
 const IncomeRoute = IncomeRouteImport.update({
   id: '/income',
   path: '/income',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InvoicesRoute = InvoicesRouteImport.update({
+  id: '/invoices',
+  path: '/invoices',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MileageRoute = MileageRouteImport.update({
@@ -121,6 +127,7 @@ export interface FileRoutesByFullPath {
   '/history': typeof HistoryRoute
   '/home-office': typeof HomeOfficeRoute
   '/income': typeof IncomeRoute
+  '/invoices': typeof InvoicesRoute
   '/mileage': typeof MileageRoute
   '/payments': typeof PaymentsRoute
   '/profile': typeof ProfileRoute
@@ -140,6 +147,7 @@ export interface FileRoutesByTo {
   '/history': typeof HistoryRoute
   '/home-office': typeof HomeOfficeRoute
   '/income': typeof IncomeRoute
+  '/invoices': typeof InvoicesRoute
   '/mileage': typeof MileageRoute
   '/payments': typeof PaymentsRoute
   '/profile': typeof ProfileRoute
@@ -160,6 +168,7 @@ export interface FileRoutesById {
   '/history': typeof HistoryRoute
   '/home-office': typeof HomeOfficeRoute
   '/income': typeof IncomeRoute
+  '/invoices': typeof InvoicesRoute
   '/mileage': typeof MileageRoute
   '/payments': typeof PaymentsRoute
   '/profile': typeof ProfileRoute
@@ -181,6 +190,7 @@ export interface FileRouteTypes {
     | '/history'
     | '/home-office'
     | '/income'
+    | '/invoices'
     | '/mileage'
     | '/payments'
     | '/profile'
@@ -200,6 +210,7 @@ export interface FileRouteTypes {
     | '/history'
     | '/home-office'
     | '/income'
+    | '/invoices'
     | '/mileage'
     | '/payments'
     | '/profile'
@@ -219,6 +230,7 @@ export interface FileRouteTypes {
     | '/history'
     | '/home-office'
     | '/income'
+    | '/invoices'
     | '/mileage'
     | '/payments'
     | '/profile'
@@ -239,6 +251,7 @@ export interface RootRouteChildren {
   HistoryRoute: typeof HistoryRoute
   HomeOfficeRoute: typeof HomeOfficeRoute
   IncomeRoute: typeof IncomeRoute
+  InvoicesRoute: typeof InvoicesRoute
   MileageRoute: typeof MileageRoute
   PaymentsRoute: typeof PaymentsRoute
   ProfileRoute: typeof ProfileRoute
@@ -300,6 +313,13 @@ declare module '@tanstack/react-router' {
       path: '/income'
       fullPath: '/income'
       preLoaderRoute: typeof IncomeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/invoices': {
+      id: '/invoices'
+      path: '/invoices'
+      fullPath: '/invoices'
+      preLoaderRoute: typeof InvoicesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/mileage': {
@@ -383,6 +403,7 @@ const rootRouteChildren: RootRouteChildren = {
   HistoryRoute: HistoryRoute,
   HomeOfficeRoute: HomeOfficeRoute,
   IncomeRoute: IncomeRoute,
+  InvoicesRoute: InvoicesRoute,
   MileageRoute: MileageRoute,
   PaymentsRoute: PaymentsRoute,
   ProfileRoute: ProfileRoute,

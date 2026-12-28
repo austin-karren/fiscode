@@ -121,6 +121,8 @@ fiscode/
     ├── tax/         # year configs + strategies + engine (pure)
     ├── csv/         # parse / build / round-trip (pure)
     ├── db/          # SQLocal + Drizzle schema + repos + history
+    ├── backup/      # encrypted backup and restore
+    ├── write/       # local inbox CLI and API for external writes
     ├── ui/          # shared shadcn primitives
     └── config/      # shared tsconfig bases
 ```

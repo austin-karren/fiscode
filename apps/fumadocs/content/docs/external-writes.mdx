@@ -1,0 +1,63 @@
+---
+title: External writes
+description: Queue clients, invoices, payments and expenses from a script. fiscode asks before applying them.
+---
+
+fiscode keeps its SQLite database in the browser's OPFS. A script that writes that file while the
+tab is open can corrupt it. External writes go through a **local inbox** instead. The web app
+lists pending writes and applies them only after you confirm. The inbox and the local API stay
+on this machine.
+
+## Inbox folder
+
+`--inbox` is the vault root. The app reads `<root>/inbox/`. The default root is
+`~/.local/share/fiscode`, or `FISCODE_INBOX` when that is set.
+
+```sh
+export FISCODE_INBOX="$HOME/fiscode-vault"
+bun run write -- client --name "Stott Plumbing"
+bun run write -- invoice \
+  --client "Stott Plumbing" --amount 300.00 \
+  --number INV-2026-12-001 --issued 2026-12-21 --due 2027-01-20 --method check
+bun run write -- invoice-paid \
+  --number INV-2026-12-001 --paid 2027-01-15 --method check
+bun run write -- expense \
+  --amount 899.99 --date 2026-01-20 --category equipment --section-179 \
+  --placed-in-service 2026-02-01
+bun run write -- pending
+```
+
+Each command writes `inbox/<write-id>.json`. The write id is a hash of the command, so running
+the same command again does not queue a second income or expense. `--write-id` overrides that.
+`--dry-run` prints what would be queued. `--json` prints one JSON line.
+
+If the app is closed, the file waits in the inbox. Open fiscode and use **Apply writes**. A bad
+file moves to `inbox/failed/` and does not block the others. To undo an applied write, use
+History.
+
+If you picked a vault folder in the app, point `--inbox` at that folder.
+
+## Local API
+
+`bun run dev:web` serves the inbox on the Vite origin. Requests need the token in
+`~/.config/fiscode/write-token` (or `FISCODE_WRITE_TOKEN`), a localhost Host, and
+`content-type: application/json`.
+
+```sh
+curl -X POST http://localhost:3001/local-api/writes \
+  -H "authorization: Bearer $(cat ~/.config/fiscode/write-token)" \
+  -H 'content-type: application/json' \
+  -d '{"v":1,"id":"write_demo_1","writes":[{"op":"upsert_client","name":"Stott Plumbing"}]}'
+```
+
+Or run the inbox server alone:
+
+```sh
+bun run write -- serve --port 3011
+```
+
+`serve` prints the token and the `FISCODE_WRITE_API` URL. The API binds to localhost, checks
+Host and Origin, validates every payload, and never opens the live OPFS database.
+
+An invoice write cannot set status `paid`. Record the payment with `invoice-paid`, which creates
+the income row on the paid date.

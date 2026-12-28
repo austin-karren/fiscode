@@ -4,7 +4,14 @@ import { Button } from "@fiscode/ui/components/button";
 import { Input } from "@fiscode/ui/components/input";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@fiscode/ui/components/card";
 import { FormControl, FormItem, FormLabel, FormMessage } from "@fiscode/ui/components/form";
-import { documentLinkRepo, clientRepo, expenseRepo, incomeRepo, timeRepo } from "@fiscode/db";
+import {
+  documentLinkRepo,
+  clientRepo,
+  expenseRepo,
+  incomeRepo,
+  invoiceRepo,
+  timeRepo,
+} from "@fiscode/db";
 import { cents, formatUSD } from "@fiscode/core";
 import { useForm } from "@tanstack/react-form";
 import { Briefcase } from "lucide-react";
@@ -48,6 +55,7 @@ export const Route = createFileRoute("/clients")({
       ),
       // Rows that can point at a client, to count them in the archive dialog.
       income: await incomeRepo.list(),
+      invoices: await invoiceRepo.list(),
       timeEntries: await timeRepo.list(),
       expenses: await expenseRepo.list(),
     };
@@ -60,6 +68,7 @@ function ClientsPage() {
     clients: allClients,
     linkCounts,
     income,
+    invoices,
     timeEntries,
     expenses,
   } = useLoaderData({ from: "/clients" });
@@ -74,6 +83,11 @@ function ClientsPage() {
       count: income.filter((r) => r.clientId === clientId).length,
       singular: "income row",
       plural: "income rows",
+    },
+    {
+      count: invoices.filter((r) => r.clientId === clientId).length,
+      singular: "invoice",
+      plural: "invoices",
     },
     {
       count: timeEntries.filter((r) => r.clientId === clientId).length,

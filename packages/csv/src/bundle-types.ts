@@ -72,6 +72,19 @@ export type IncomeRow = Dated & {
   notes: string | null;
 };
 
+export type InvoiceRow = Dated & {
+  number: string;
+  clientId: string;
+  amountCents: number;
+  issuedDate: string;
+  dueDate: string;
+  paymentMethod: string | null;
+  notes: string | null;
+  status: string;
+  paidDate: string | null;
+  incomeId: string | null;
+};
+
 export type TimeEntryRow = Dated & {
   date: string;
   clientId: string | null;
@@ -208,6 +221,7 @@ export type Bundle = {
   spouses: SpouseRow[];
   clients: ClientRow[];
   income: IncomeRow[];
+  invoices: InvoiceRow[];
   timeEntries: TimeEntryRow[];
   vehicles: VehicleRow[];
   mileage: MileageRow[];
@@ -229,6 +243,7 @@ export const emptyBundle = (): Bundle => ({
   spouses: [],
   clients: [],
   income: [],
+  invoices: [],
   timeEntries: [],
   vehicles: [],
   mileage: [],

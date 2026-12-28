@@ -89,6 +89,7 @@ const bundle: DbBundle = {
       deletedAt: null,
     },
   ],
+  invoices: [],
   timeEntries: [],
   vehicles: [],
   mileage: [

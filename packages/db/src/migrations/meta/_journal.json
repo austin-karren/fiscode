@@ -57,6 +57,13 @@
       "when": 1795472605780,
       "tag": "0007_powerful_jackal",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "6",
+      "when": 1798480518482,
+      "tag": "0008_real_sally_floyd",
+      "breakpoints": true
     }
   ]
 }

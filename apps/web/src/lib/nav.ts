@@ -7,6 +7,7 @@ import {
   Coins,
   FolderOpen,
   FileSpreadsheet,
+  FileText,
   Gauge,
   History,
   Home,
@@ -29,6 +30,7 @@ export const NAV_GROUPS = [
     label: "Track",
     items: [
       { to: "/income", label: "Income", icon: Coins },
+      { to: "/invoices", label: "Invoices", icon: FileText },
       { to: "/expenses", label: "Expenses", icon: Receipt },
       { to: "/mileage", label: "Mileage", icon: Car },
       { to: "/time", label: "Time", icon: Clock },

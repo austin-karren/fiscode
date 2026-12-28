@@ -87,6 +87,7 @@ describe("planImport: update", () => {
       file.spouses.length +
       file.clients.length +
       file.income.length +
+      file.invoices.length +
       file.timeEntries.length +
       file.vehicles.length +
       file.mileage.length +
