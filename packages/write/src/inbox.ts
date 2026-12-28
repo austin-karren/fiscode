@@ -44,3 +44,20 @@ export const markInboxApplied = (root: string, id: string): void => {
   if (!existsSync(from)) return;
   renameSync(from, join(appliedPath(root), `${id}.json`));
 };
+
+/** Envelopes already merged by the app (`inbox/applied`). Unreadable files are skipped. */
+export const listAppliedWrites = (root: string): WriteEnvelope[] => {
+  const dir = appliedPath(root);
+  if (!existsSync(dir)) return [];
+  const out: WriteEnvelope[] = [];
+  for (const name of readdirSync(dir)
+    .filter((n) => n.endsWith(".json"))
+    .sort()) {
+    try {
+      out.push(parseWriteEnvelope(JSON.parse(readFileSync(join(dir, name), "utf8"))));
+    } catch {
+      // a bad file must not hide the rest
+    }
+  }
+  return out;
+};

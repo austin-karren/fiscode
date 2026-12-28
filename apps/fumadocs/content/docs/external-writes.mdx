@@ -9,23 +9,41 @@ merges the inbox on load. Nothing is sent to a server.
 
 ## Inbox folder
 
+From the repo root, `bun run write -- <command>` runs the CLI (`fiscode-write` below).
+
 ```sh
 export FISCODE_INBOX="$HOME/fiscode-vault"   # or any folder the app can read
-bun packages/write/bin/fiscode-write.ts client --name "Stott Plumbing"
-bun packages/write/bin/fiscode-write.ts invoice \
-  --client "Stott Plumbing" --amount 300.00 \
-  --number INV-2026-12-001 --issued 2026-12-21 --due 2027-01-20 --method check
-bun packages/write/bin/fiscode-write.ts invoice-paid \
-  --number INV-2026-12-001 --paid 2027-01-15 --method check
-bun packages/write/bin/fiscode-write.ts expense \
-  --amount 899.99 --date 2026-01-20 --category equipment --section-179 \
-  --placed-in-service 2026-02-01
+fiscode-write client add "Stott Plumbing"
+fiscode-write invoice add "Stott Plumbing" 300 --due 2027-01-20
+fiscode-write invoice pay INV-2026-12-001 --on 2027-01-15
+fiscode-write expense add 899.99 --category equipment --section-179 --placed-in-service 2026-02-01
+fiscode-write invoice list
 ```
 
-Each command writes `inbox/<write-id>.json`. The same `--write-id` a second time is ignored after
-the app has applied it.
+Dates default to today (due: issue date + 30 days). The invoice number defaults to the next free
+`INV-YYYY-MM-NNN` and never overwrites an existing invoice. `fiscode-write <command> --help` shows
+flags and an example. Short flags: `-c` client, `-a` amount, `-d` date, `-n` number, `-j` json,
+`-y` yes, `-i` inbox.
+
+Each write becomes `inbox/<write-id>.json`. The default write id is derived from the content, so
+running the same command twice queues one write. Pass `--write-id` to choose your own.
 
 If you picked a vault folder in the app, point `--inbox` at that folder. Refresh fiscode to merge.
+
+### Output
+
+| Where              | Writes                                         | Lists                                                              |
+| ------------------ | ---------------------------------------------- | ------------------------------------------------------------------ |
+| Terminal           | one-line summary, asks to confirm (`-y` skips) | aligned table, `$1,234.56`, totals, status colors                  |
+| Piped, or `--json` | `{"ok":true,"id":"write_ab12"}`, never prompts | piped: TSV with raw cents (`--plain`); `--json`: one compact array |
+
+`--dry-run` prints `would queue: ...` and changes nothing. Colors honor `NO_COLOR` (and
+`FORCE_COLOR`); the status word is always printed. Lists: `list` (every queued write),
+`invoice list`, `client list`, `income list`, `expense list`. `fiscode-write apply -` queues a
+whole envelope from stdin. `fiscode-write completion bash|zsh|fish` prints shell completions.
+
+Exit codes: `0` ok, `1` runtime or I/O failure (or a declined prompt), `2` usage or validation
+error.
 
 ## Local API
 
@@ -40,9 +58,9 @@ curl -X POST http://localhost:3001/local-api/writes \
 Or run the inbox server alone:
 
 ```sh
-bun packages/write/bin/fiscode-write.ts serve --inbox "$FISCODE_INBOX" --port 3011
+fiscode-write serve --inbox "$FISCODE_INBOX" --port 3011
 ```
 
-Then `FISCODE_WRITE_API=http://127.0.0.1:3011` makes the CLI POST instead of writing files.
+`serve` generates a token and prints it (or use `--token-file`, or set `FISCODE_WRITE_TOKEN`). Then `FISCODE_WRITE_TOKEN` is read by the CLI and `FISCODE_WRITE_API=http://127.0.0.1:3011` makes the CLI POST instead of writing files.
 
 The API binds to localhost, validates every payload, and never opens the live OPFS database.
