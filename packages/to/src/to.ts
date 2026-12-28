@@ -7,11 +7,22 @@ export type Result<T, E = Error> = Success<T> | Failure<E>;
 
 type Source<T> = PromiseLike<T> | (() => T);
 
-/** Normalises a caught value so `error` is never nullish (keeps the union discriminable). */
+/**
+ * Without a mapper, anything thrown becomes an `Error` (so the default `E = Error` is true):
+ * Errors pass through untouched (identity, `name`, so `AbortError` checks still work);
+ * other values are wrapped with the original kept as `cause`.
+ * A mapper that returns null/undefined is guarded the same way, so `error` is never nullish.
+ */
+function toError(caught: unknown): Error {
+  return caught instanceof Error
+    ? caught
+    : new Error(typeof caught === "string" ? caught : "Non-Error thrown", { cause: caught });
+}
+
 function fail<E>(caught: unknown, map?: (e: unknown) => E): Failure<E> {
-  const error = map ? map(caught) : (caught as E);
+  const error = map ? map(caught) : (toError(caught) as E);
   if (error === null || error === undefined) {
-    return { data: null, error: new Error("Threw a nullish value", { cause: caught }) as E };
+    return { data: null, error: toError(caught) as E };
   }
   return { data: null, error };
 }
@@ -29,7 +40,7 @@ function ok<T>(data: T): Success<T> {
  * - Optional second argument maps the caught `unknown` into your own error type `E`.
  *
  * Without a mapper `error` is typed `Error` (an assertion, as ShipTrac does).
- * A thrown `null`/`undefined` is wrapped in an `Error` so `error` is never nullish.
+ * Non-Error throws (strings, null, ...) are wrapped in an `Error` with the original as `cause`.
  *
  * @example
  * ```ts

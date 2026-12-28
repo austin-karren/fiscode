@@ -34,10 +34,10 @@ type Result<T, E = Error> = { data: T; error: null } | { data: null; error: E };
 
 - **One function, overloaded.** The return is sync or async depending on the input, as with
   `safeParse`/`safeParseAsync` but without a second name.
-- **`E` defaults to `Error`**, as in ShipTrac, so `if (error)` narrows. It is a type assertion, like any
-  `catch`. Supply a mapper to get a different `E`, inferred from the mapper's return.
-- **Never-nullish `error`.** A thrown `null`/`undefined` is wrapped in an `Error` (with `cause`),
-  otherwise `if (error)` discrimination would silently treat a failure as success.
+- **`E` defaults to `Error`**, as in ShipTrac, so `if (error)` narrows. Supply a mapper to get a different `E`, inferred from the mapper's return.
+- **Errors are normalised.** Without a mapper, non-Error throws (strings, `null`, objects) become an
+  `Error` with the original as `cause`; real Errors pass through by identity (so `AbortError` checks
+  work). Hence `E = Error` is true, not just asserted, and `error` is never nullish.
 - **Thunks catch sync throws too**, including from functions that would return a promise.
 - **No `orThrow`, no chaining.** Rethrowing is `if (error) throw error`; it does not earn a method.
 - Not for `try/finally`, cleanup or `AbortSignal` flows: keep those as `try/finally`.

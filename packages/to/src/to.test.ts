@@ -80,4 +80,46 @@ describe("to", () => {
   it("keeps falsy data intact", () => {
     expect(to(() => 0)).toEqual({ data: 0, error: null });
   });
+
+  it("wraps non-Error throws, keeping the cause", async () => {
+    const r = await to(Promise.reject("nope"));
+    expect(r.error).toBeInstanceOf(Error);
+    expect(r.error?.message).toBe("nope");
+    expect(r.error?.cause).toBe("nope");
+    const o = { code: 1 };
+    expect(
+      to((): number => {
+        throw o;
+      }).error?.cause,
+    ).toBe(o);
+  });
+
+  it("passes Errors through by identity (AbortError stays detectable)", async () => {
+    const abort = Object.assign(new Error("aborted"), { name: "AbortError" });
+    const r = await to(Promise.reject(abort));
+    expect(r.error).toBe(abort);
+    expect(r.error?.name).toBe("AbortError");
+  });
+
+  it("does not leave an unhandled rejection when the result is ignored", async () => {
+    const g = globalThis as any;
+    const proc = g.process;
+    const seen: unknown[] = [];
+    const h = (e: unknown) => seen.push(e);
+    proc.on("unhandledRejection", h);
+    void to(Promise.reject(new Error("ignored")));
+    await new Promise((r) => g.setTimeout(r, 10));
+    proc.off("unhandledRejection", h);
+    expect(seen).toEqual([]);
+  });
+
+  it("a mapper returning nullish still yields a truthy error", () => {
+    const r = to(
+      (): number => {
+        throw new Error("x");
+      },
+      () => undefined as unknown as Error,
+    );
+    expect(r.error).toBeInstanceOf(Error);
+  });
 });
