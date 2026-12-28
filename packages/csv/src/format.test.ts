@@ -96,12 +96,12 @@ describe("old-format (v1) files still import", () => {
     expect(V1_FIXTURE).toContain("# schema: v1");
     const { bundle, validationErrors } = parseCsv(V1_FIXTURE);
     expect(validationErrors).toEqual([]);
-    expect(bundle).toEqual(exampleBundle());
+    expect(bundle).toEqual({ ...exampleBundle(), invoices: [] });
   });
 
   it("a v1 file re-exports as the same bytes a fresh export produces", () => {
     const { bundle } = parseCsv(V1_FIXTURE);
-    expect(exportFull(bundle)).toBe(exportFull(exampleBundle()));
+    expect(exportFull(bundle)).toBe(exportFull({ ...exampleBundle(), invoices: [] }));
   });
 
   it("a v1 file keeps text that happens to look like a formula guard", () => {
@@ -192,6 +192,7 @@ describe("round trip is byte-identical", () => {
       spouses: twin(b.spouses),
       clients: twin(b.clients),
       income: twin(b.income),
+      invoices: twin(b.invoices),
       timeEntries: twin(b.timeEntries),
       vehicles: twin(b.vehicles),
       mileage: twin(b.mileage),
@@ -206,7 +207,7 @@ describe("round trip is byte-identical", () => {
     const first = exportFull(bundle);
     const all = tables(first);
     const isDeletedTable = (t: { title: string }) => t.title.endsWith(DELETED_TITLE_SUFFIX);
-    expect(all.filter(isDeletedTable)).toHaveLength(10);
+    expect(all.filter(isDeletedTable)).toHaveLength(11);
     for (const table of all) {
       for (const [, deletedAt] of table.rows) {
         expect(deletedAt !== "", table.title).toBe(isDeletedTable(table));
@@ -301,14 +302,14 @@ describe("layout a person can read", () => {
   it("opens with two comment lines: what the file is, and how to read it", () => {
     const lines = stripBom(csv).split("\r\n");
     expect(lines.slice(0, 3)).toEqual([
-      "# fiscode export (schema: v6; scope: full)",
+      "# fiscode export (schema: v7; scope: full)",
       "# Money is in dollars. Dates are YYYY-MM-DD. Import this file at https://fiscode.app to restore it.",
       "",
     ]);
     const yearly = exportBundle(exampleBundle(), { scope: "yearly", year: 2026 });
-    expect(yearly).toContain("# fiscode export (schema: v6; scope: yearly; year: 2026)");
-    expect(parseCsv(yearly).provenance).toEqual({ schema: "v6", scope: "yearly", year: 2026 });
-    expect(parseCsv(csv).provenance).toEqual({ schema: "v6", scope: "full" });
+    expect(yearly).toContain("# fiscode export (schema: v7; scope: yearly; year: 2026)");
+    expect(parseCsv(yearly).provenance).toEqual({ schema: "v7", scope: "yearly", year: 2026 });
+    expect(parseCsv(csv).provenance).toEqual({ schema: "v7", scope: "full" });
   });
 
   it("gives ambiguous stored names a table-specific header", () => {
@@ -335,6 +336,7 @@ describe("layout a person can read", () => {
       "# Spouse W-2 income",
       "# Clients",
       "# Income",
+      "# Invoices",
       "# Time",
       "# Vehicles",
       "# Mileage",
@@ -346,7 +348,7 @@ describe("layout a person can read", () => {
 
   it("puts readable columns first and ids and timestamps last", () => {
     const header = cells(csv).filter((r) => r[0] === "record_type");
-    expect(header).toHaveLength(11);
+    expect(header).toHaveLength(12);
     const incomeHeader = header[4]!;
     expect(incomeHeader).toEqual([
       "record_type",
@@ -524,7 +526,7 @@ describe("UTF-8 BOM", () => {
   it("imports a file with a BOM", () => {
     const { bundle, provenance, validationErrors } = parseCsv(exportFull(exampleBundle()));
     expect(validationErrors).toEqual([]);
-    expect(provenance.schema).toBe("v6");
+    expect(provenance.schema).toBe("v7");
     expect(bundle.profile?.id).toBe("profile");
   });
 
@@ -543,7 +545,7 @@ describe("UTF-8 BOM", () => {
     expect(parseCsv(noBom).bundle).toEqual(exampleBundle());
     const v1WithBom = parseCsv(BOM + V1_FIXTURE);
     expect(v1WithBom.validationErrors).toEqual([]);
-    expect(v1WithBom.bundle).toEqual(exampleBundle());
+    expect(v1WithBom.bundle).toEqual({ ...exampleBundle(), invoices: [] });
     expect(v1WithBom.provenance.scope).toBe("full");
   });
 });
@@ -592,7 +594,7 @@ describe("import of files a person or a spreadsheet has touched", () => {
     expect(validationErrors).toEqual([]);
     expect(bundle).toEqual(exampleBundle());
     expect(provenance.scope).toBe("full");
-    expect(provenance.schema).toBe("v6");
+    expect(provenance.schema).toBe("v7");
   });
 
   it("reads LF line endings and ignores the label columns", () => {
@@ -741,7 +743,7 @@ describe("import errors a person can act on", () => {
   });
 
   it("refuses a file marked with a schema this build does not know", () => {
-    const csv = exportFull(exampleBundle()).replace("schema: v6", "schema: v9");
+    const csv = exportFull(exampleBundle()).replace("schema: v7", "schema: v9");
     const { bundle, validationErrors } = parseCsv(csv);
     expect(bundle).toEqual(emptyBundle());
     expect(validationErrors).toHaveLength(1);
@@ -842,6 +844,22 @@ describe("no stored field is left out", () => {
           kind: "bonus",
           description: s("income description"),
           notes: s("income notes"),
+          ...tail(),
+        },
+      ],
+      invoices: [
+        {
+          id: "inv_1",
+          number: "INV-2026-12-001",
+          clientId: "cl_1",
+          amountCents: cents(),
+          issuedDate: "2026-12-21",
+          dueDate: "2027-01-20",
+          paymentMethod: "check",
+          notes: s("invoice notes"),
+          status: "paid",
+          paidDate: "2027-01-15",
+          incomeId: "in_1",
           ...tail(),
         },
       ],

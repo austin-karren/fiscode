@@ -43,6 +43,7 @@ vi.mock("@fiscode/db", () => ({
     revertTo,
   },
   incomeRepo: { list: async () => [] },
+  invoiceRepo: { list: async () => [] },
   timeRepo: { list: async () => [] },
   expenseRepo: { list: async () => [] },
 }));
@@ -53,6 +54,7 @@ vi.mock("@tanstack/react-router", async (importOriginal) => ({
     linkCounts: { c_live: 2 },
     clients: loaded.clients ?? [liveClient, archivedClient],
     income: [...pointsAt("c_live", 2), ...pointsAt("c_arch", 4)],
+    invoices: [],
     timeEntries: pointsAt("c_live", 1),
     expenses: [],
   }),

@@ -53,6 +53,7 @@ const makeBundle = (overrides: Partial<Bundle> = {}): Bundle => ({
   spouses: [],
   clients: [],
   income: [],
+  invoices: [],
   timeEntries: [],
   vehicles: [],
   mileage: [],

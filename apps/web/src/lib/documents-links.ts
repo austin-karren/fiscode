@@ -10,6 +10,7 @@ export type { LinkableRecordType };
 const FOLDER_FOR: Record<LinkableRecordType, keyof typeof YEAR_DEFAULT_FOLDER_KEYS> = {
   expense: "Expenses",
   income: "Income",
+  invoice: "Income",
   mileage: "Mileage",
   // A lease or utility bill; a W-9 or contract; a title or registration; a prior return.
   home_office: "Other",
@@ -22,6 +23,7 @@ const FOLDER_FOR: Record<LinkableRecordType, keyof typeof YEAR_DEFAULT_FOLDER_KE
 export const ROUTE_FOR = {
   expense: "/expenses",
   income: "/income",
+  invoice: "/invoices",
   mileage: "/mileage",
   home_office: "/home-office",
   client: "/clients",
@@ -58,6 +60,7 @@ export async function folderForRecord(
 const KIND: Record<string, string> = {
   expense: "Expense",
   income: "Income",
+  invoice: "Invoice",
   mileage: "Trip",
   home_office: "",
   client: "Client",

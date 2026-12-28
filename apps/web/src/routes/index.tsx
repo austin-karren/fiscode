@@ -1,7 +1,7 @@
 import { createFileRoute, Link, redirect, useLoaderData } from "@tanstack/react-router";
 import { Card, CardContent, CardHeader, CardTitle } from "@fiscode/ui/components/card";
 import { Alert, AlertDescription, AlertTitle } from "@fiscode/ui/components/alert";
-import { buildBundle, profileRepo } from "@fiscode/db";
+import { buildBundle, outstandingCents, profileRepo } from "@fiscode/db";
 import {
   estimateBundleYear,
   type DerivedYear,
@@ -10,6 +10,7 @@ import {
   recommendedPrepDate,
 } from "@fiscode/tax";
 import {
+  cents,
   FILING_STATUS_LABELS,
   formatUSD,
   labelFor,
@@ -85,9 +86,10 @@ export const Route = createFileRoute("/")({
 });
 
 function Dashboard() {
-  const { profile, year, result, derived, hasExact, payments, priorYearBasis } = useLoaderData({
-    from: "/",
-  });
+  const { bundle, profile, year, result, derived, hasExact, payments, priorYearBasis } =
+    useLoaderData({
+      from: "/",
+    });
   const today = todayIso();
   const upcoming = nextDueQuarter(result.quarterly, today);
   // The $1,000 rule (packages/tax): no federal estimated payment is required.
@@ -146,6 +148,27 @@ function Dashboard() {
           tooltip={GLOSSARY.stateIncomeTax}
         />
       </div>
+
+      {outstandingCents(bundle.invoices) > 0 ? (
+        <Card>
+          <CardHeader>
+            <CardTitle>
+              <SectionTitle>Outstanding invoices</SectionTitle>
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-2xl font-semibold tabular-nums">
+              {formatUSD(cents(outstandingCents(bundle.invoices)))}
+            </p>
+            <p className="text-sm text-muted-foreground">
+              Unpaid invoices are not in the tax estimate.{" "}
+              <Link to="/invoices" className="underline">
+                Open invoices
+              </Link>
+            </p>
+          </CardContent>
+        </Card>
+      ) : null}
 
       <Card>
         <CardHeader>

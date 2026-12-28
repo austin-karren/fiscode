@@ -68,6 +68,7 @@ export const FORM_RULES: Record<string, Rules> = {
     whole: [],
   },
   income: { money: [{ column: "amount", key: "amountCents", floor: "positive" }], whole: [] },
+  invoice: { money: [{ column: "amount", key: "amountCents", floor: "positive" }], whole: [] },
   // The time form takes more than 0 and at most 24 hours.
   time_entry: {
     money: [],
@@ -190,6 +191,7 @@ export const TABLE_RECORD_TYPES = {
   spouses: "spouse",
   clients: "client",
   income: "income",
+  invoices: "invoice",
   timeEntries: "time_entry",
   vehicles: "vehicle",
   mileage: "mileage",

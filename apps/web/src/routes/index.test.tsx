@@ -32,6 +32,12 @@ vi.mock("@fiscode/db", () => ({
 
   buildBundle: async () => ({}),
   importBundle: vi.fn(),
+  outstandingCents: (
+    rows: Array<{ status: string; amountCents: number; deletedAt: string | null }>,
+  ) =>
+    rows
+      .filter((r) => r.deletedAt === null && r.status === "unpaid")
+      .reduce((sum, r) => sum + r.amountCents, 0),
   profileRepo: { get: async () => null },
 }));
 
@@ -68,6 +74,9 @@ function emptyPayments() {
 }
 
 const loaderData = {
+  bundle: {
+    invoices: [] as Array<{ status: string; amountCents: number; deletedAt: string | null }>,
+  },
   profile: {
     filingStatus: "single",
     state: "UT",

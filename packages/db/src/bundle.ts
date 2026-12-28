@@ -9,6 +9,7 @@ import type {
   HistoryRow,
   HomeOfficeRow,
   IncomeRow,
+  InvoiceRow,
   MileageRow,
   ProfileRow,
   RetirementContributionRow,
@@ -34,6 +35,7 @@ export type Bundle = {
   spouses: SpouseRow[];
   clients: ClientRow[];
   income: IncomeRow[];
+  invoices: InvoiceRow[];
   timeEntries: TimeEntryRow[];
   vehicles: VehicleRow[];
   mileage: MileageRow[];
@@ -57,6 +59,7 @@ export const emptyBundle = (): Bundle => ({
   spouses: [],
   clients: [],
   income: [],
+  invoices: [],
   timeEntries: [],
   vehicles: [],
   mileage: [],

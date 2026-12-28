@@ -21,6 +21,7 @@ describe("Bundle shape", () => {
         "history",
         "homeOffice",
         "income",
+        "invoices",
         "mileage",
         "profile",
         "retirementContributions",

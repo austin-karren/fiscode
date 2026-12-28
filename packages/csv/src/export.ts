@@ -113,6 +113,25 @@ const bundleToRows = (bundle: Bundle): Record<string, string>[] => {
       }),
     );
   }
+  for (const inv of bundle.invoices) {
+    rows.push(
+      emit("invoice", inv.id, {
+        number: inv.number,
+        client_id: inv.clientId,
+        amount_cents: num(inv.amountCents),
+        issued_date: inv.issuedDate,
+        due_date: inv.dueDate,
+        status: inv.status,
+        paid_date: str(inv.paidDate),
+        payment_method: str(inv.paymentMethod),
+        notes: str(inv.notes),
+        income_id: str(inv.incomeId),
+        created_at: inv.createdAt,
+        updated_at: inv.updatedAt,
+        deleted_at: str(inv.deletedAt),
+      }),
+    );
+  }
   for (const t of bundle.timeEntries) {
     rows.push(
       emit("time_entry", t.id, {
@@ -319,7 +338,7 @@ const compare = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
  * happened to hand them over in.
  */
 const byRowOrder = (a: Record<string, string>, b: Record<string, string>): number => {
-  const key = (r: Record<string, string>) => r.date || r.start_date || r.at || "";
+  const key = (r: Record<string, string>) => r.date || r.issued_date || r.start_date || r.at || "";
   return compare(key(a), key(b)) || compare(a.id ?? "", b.id ?? "");
 };
 
@@ -346,6 +365,14 @@ const filterYearly = (bundle: Bundle, year: number): Bundle => {
     clients: live(bundle.clients),
     vehicles: live(bundle.vehicles),
     income: live(bundle.income).filter((r) => within(r.date)),
+    // Issued this year, paid this year, or still unpaid at year end: the
+    // accountant sees the year's AR without treating it as cash income.
+    invoices: live(bundle.invoices).filter(
+      (r) =>
+        within(r.issuedDate) ||
+        (r.paidDate !== null && within(r.paidDate)) ||
+        (r.status === "unpaid" && r.issuedDate <= yearEnd),
+    ),
     timeEntries: live(bundle.timeEntries).filter((r) => within(r.date)),
     mileage: live(bundle.mileage).filter((r) => within(r.date)),
     // By the date each expense counts on: a startup cost paid before the SE start

@@ -2,6 +2,7 @@ export * from "./profile.ts";
 export * from "./entity.ts";
 export * from "./clients.ts";
 export * from "./income.ts";
+export * from "./invoices.ts";
 export * from "./time.ts";
 export * from "./vehicles.ts";
 export * from "./home-office.ts";
@@ -17,6 +18,7 @@ import { profile } from "./profile.ts";
 import { entity, spouse } from "./entity.ts";
 import { client } from "./clients.ts";
 import { income } from "./income.ts";
+import { invoice } from "./invoices.ts";
 import { timeEntry } from "./time.ts";
 import { vehicle, mileage } from "./vehicles.ts";
 import { homeOffice } from "./home-office.ts";
@@ -34,6 +36,7 @@ export const tables = {
   spouse,
   client,
   income,
+  invoice,
   timeEntry,
   vehicle,
   mileage,

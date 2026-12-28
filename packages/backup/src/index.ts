@@ -210,6 +210,7 @@ const ROW_TABLES = [
   "spouses",
   "clients",
   "income",
+  "invoices",
   "timeEntries",
   "vehicles",
   "mileage",

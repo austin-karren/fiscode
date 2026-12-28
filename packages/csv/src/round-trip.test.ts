@@ -75,6 +75,7 @@ const fullBundle = (): Bundle => ({
       deletedAt: null,
     },
   ],
+  invoices: [],
   income: [
     {
       id: "in_1",
@@ -411,7 +412,7 @@ describe("CSV round-trip", () => {
 
   it("a v5 file (no document rows) imports with them empty", () => {
     const v5 = exportBundle(fullBundle(), { scope: "full" })
-      .replace("schema: v6", "schema: v5")
+      .replace("schema: v7", "schema: v5")
       .split("\r\n")
       .filter((l) => !/^(document_folder|document|document_link),/.test(l))
       .join("\r\n");
@@ -457,7 +458,7 @@ describe("CSV round-trip", () => {
 
   it("a v4 file (no W-2 or payment rows, no prior_year_not_filed) imports with them empty", () => {
     const v4 = exportBundle(fullBundle(), { scope: "full" })
-      .replace("schema: v6", "schema: v4")
+      .replace("schema: v7", "schema: v4")
       .split("\r\n")
       .filter((l) => !/^(w2_job|estimated_payment|document_folder|document|document_link),/.test(l))
       .join("\r\n");
@@ -572,7 +573,7 @@ describe("CSV round-trip", () => {
     const { provenance } = parseCsv(csv);
     expect(provenance.scope).toBe("yearly");
     expect(provenance.year).toBe(2026);
-    expect(provenance.schema).toBe("v6");
+    expect(provenance.schema).toBe("v7");
     expect(provenance.exportedAt).toBeUndefined();
   });
 

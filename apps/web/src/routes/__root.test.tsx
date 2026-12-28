@@ -40,6 +40,7 @@ const RootLayout = Route.options.component!;
 const PATHS = {
   "/": "Dashboard",
   "/income": "Income",
+  "/invoices": "Invoices",
   "/expenses": "Expenses",
   "/mileage": "Mileage",
   "/time": "Time",

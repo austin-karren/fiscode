@@ -16,6 +16,8 @@ import { formatDate } from "./format-date";
 export const recordLabel = {
   income: (r: { date: string; amountCents: number }) =>
     `income ${formatDate(r.date)}, ${formatUSD(cents(r.amountCents))}`,
+  invoice: (r: { number: string; amountCents: number }) =>
+    `invoice ${r.number}, ${formatUSD(cents(r.amountCents))}`,
   expense: (r: { date: string; amountCents: number }) =>
     `expense ${formatDate(r.date)}, ${formatUSD(cents(r.amountCents))}`,
   mileage: (r: { date: string; businessMiles: number }) =>

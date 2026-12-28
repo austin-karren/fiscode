@@ -1,0 +1,28 @@
+---
+title: Invoices
+description: Sent invoices and accounts receivable. Unpaid amounts are not income.
+---
+
+Edit at `/invoices`. An invoice records money you have billed and not yet received. Cash-basis
+1099 estimates count **income**, not invoices.
+
+## Fields
+
+- `number` — e.g. `INV-2026-12-001`
+- `client` — a row on `/clients`
+- `amount`
+- `issued_date` — the day you sent it
+- `due_date` — Net 30 from 2026-12-21 is 2027-01-20
+- `payment_method` — e.g. `check`
+- `status` — `unpaid`, `paid`, or `void`. Unpaid and past `due_date` shows as overdue.
+
+## Mark paid
+
+**Mark paid** asks for the date the money arrived, writes one `income` row on that date, and
+links it on the invoice. A second mark-paid does nothing, so the payment is not counted twice.
+
+Until that step, the invoice stays out of the tax estimate and out of yearly income totals.
+
+## CSV
+
+CSV `record_type` = `invoice`. See the [CSV format reference](/docs/csv-format).

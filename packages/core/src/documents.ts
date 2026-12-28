@@ -71,6 +71,7 @@ export const YEAR_DEFAULT_FOLDER_KEYS: Record<(typeof YEAR_DEFAULT_FOLDERS)[numb
 export const LINKABLE_RECORD_TYPES = [
   "expense",
   "income",
+  "invoice",
   "mileage",
   "home_office",
   "profile",

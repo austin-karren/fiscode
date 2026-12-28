@@ -109,6 +109,7 @@ const bundle = (expenses: unknown[], extra: Record<string, unknown> = {}) => ({
   spouses: [],
   clients: [client],
   income: [income],
+  invoices: [],
   timeEntries: [],
   vehicles: [],
   mileage: [],

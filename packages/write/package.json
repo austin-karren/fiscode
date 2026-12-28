@@ -1,0 +1,29 @@
+{
+  "name": "@fiscode/write",
+  "version": "0.0.0",
+  "private": true,
+  "bin": {
+    "fiscode-write": "./bin/fiscode-write.ts"
+  },
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./inbox": "./src/inbox.ts",
+    "./server": "./src/server.ts"
+  },
+  "scripts": {
+    "check-types": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@fiscode/core": "workspace:*",
+    "@fiscode/db": "workspace:*",
+    "hono": "^4.13.19",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@fiscode/config": "workspace:*",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

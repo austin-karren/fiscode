@@ -1,5 +1,6 @@
 import { makeCrudRepo } from "./crud.ts";
 import { profileRepo } from "./profile.ts";
+import { invoiceRepo } from "./invoices.ts";
 import {
   client,
   entity,
@@ -46,6 +47,17 @@ import { EntityPeriodError, periodProblem } from "@fiscode/core";
 
 export { profileRepo };
 export { importBundle, importBundleQueries, type ImportReason } from "./import.ts";
+export {
+  applyWriteEnvelope,
+  parseWriteEnvelope,
+  writeEnvelopeSchema,
+  writeOpSchema,
+  newWriteId,
+  WriteError,
+  type WriteEnvelope,
+  type WriteOp,
+  type ApplyWriteResult,
+} from "./external-writes.ts";
 export { taxYearCacheRepo } from "./tax-year-cache.ts";
 
 export const clientRepo = makeCrudRepo<ClientInsert, ClientRow>(client, "client", {
@@ -149,6 +161,17 @@ export const spouseRepo = makeCrudRepo<SpouseInsert, SpouseRow>(spouse, "spouse"
 export const incomeRepo = makeCrudRepo<IncomeInsert, IncomeRow>(income, "income", {
   orderBy: "date",
 });
+export {
+  invoiceRepo,
+  invoiceDisplayStatus,
+  isInvoiceOverdue,
+  outstandingCents,
+  InvoiceError,
+  INVOICE_STATUSES,
+  type InvoiceStatus,
+  type MarkPaidInput,
+  type MarkPaidResult,
+} from "./invoices.ts";
 export const timeRepo = makeCrudRepo<TimeEntryInsert, TimeEntryRow>(timeEntry, "time_entry", {
   orderBy: "date",
 });
@@ -224,6 +247,7 @@ export const buildBundle = async (
     spouses,
     clients,
     incomeRows,
+    invoiceRows,
     timeRows,
     vehicles,
     mileageRows,
@@ -241,6 +265,7 @@ export const buildBundle = async (
     rows(spouseRepo),
     rows(clientRepo),
     rows(incomeRepo),
+    rows(invoiceRepo),
     rows(timeRepo),
     rows(vehicleRepo),
     rows(mileageRepo),
@@ -260,6 +285,7 @@ export const buildBundle = async (
     spouses,
     clients,
     income: incomeRows,
+    invoices: invoiceRows,
     timeEntries: timeRows,
     vehicles,
     mileage: mileageRows,

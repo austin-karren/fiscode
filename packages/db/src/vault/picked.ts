@@ -372,6 +372,9 @@ export const requestVaultPermission = async (): Promise<VaultPermission> => {
 /** The picked folder's name, for settings ("Your vault is in Fiscode"). */
 export const pickedFolderName = (): string | undefined => picked?.name;
 
+/** The picked folder handle, for inbox files the vault store does not own. */
+export const pickedFolderHandle = (): PickedDirHandle | undefined => picked;
+
 // ---- Switching ----
 
 export type SwitchProgress = { phase: "copying"; done: number; total: number };

@@ -46,6 +46,9 @@ lerna-debug.log*
 coverage
 .nyc_output
 
+# Local external-write inbox (dev default)
+fiscode-inbox
+
 # Misc
 *.tgz
 .cache

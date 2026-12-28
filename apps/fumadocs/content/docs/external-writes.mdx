@@ -1,0 +1,48 @@
+---
+title: External writes
+description: Add clients, invoices, payments and expenses from a script without opening the browser SQLite file.
+---
+
+fiscode keeps its SQLite database in the browser's OPFS. A script that writes that file while the
+tab is open can corrupt it. External writes go through a **local inbox** instead. The web app
+merges the inbox on load. Nothing is sent to a server.
+
+## Inbox folder
+
+```sh
+export FISCODE_INBOX="$HOME/fiscode-vault"   # or any folder the app can read
+bun packages/write/bin/fiscode-write.ts client --name "Stott Plumbing"
+bun packages/write/bin/fiscode-write.ts invoice \
+  --client "Stott Plumbing" --amount 300.00 \
+  --number INV-2026-12-001 --issued 2026-12-21 --due 2027-01-20 --method check
+bun packages/write/bin/fiscode-write.ts invoice-paid \
+  --number INV-2026-12-001 --paid 2027-01-15 --method check
+bun packages/write/bin/fiscode-write.ts expense \
+  --amount 899.99 --date 2026-01-20 --category equipment --section-179 \
+  --placed-in-service 2026-02-01
+```
+
+Each command writes `inbox/<write-id>.json`. The same `--write-id` a second time is ignored after
+the app has applied it.
+
+If you picked a vault folder in the app, point `--inbox` at that folder. Refresh fiscode to merge.
+
+## Local API
+
+`bun run dev:web` serves the same inbox on the Vite origin:
+
+```sh
+curl -X POST http://localhost:3001/local-api/writes \
+  -H 'content-type: application/json' \
+  -d '{"v":1,"id":"write_demo_1","writes":[{"op":"upsert_client","name":"Stott Plumbing"}]}'
+```
+
+Or run the inbox server alone:
+
+```sh
+bun packages/write/bin/fiscode-write.ts serve --inbox "$FISCODE_INBOX" --port 3011
+```
+
+Then `FISCODE_WRITE_API=http://127.0.0.1:3011` makes the CLI POST instead of writing files.
+
+The API binds to localhost, validates every payload, and never opens the live OPFS database.

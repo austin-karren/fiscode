@@ -53,6 +53,7 @@
         "@fiscode/db": "workspace:*",
         "@fiscode/tax": "workspace:*",
         "@fiscode/ui": "workspace:*",
+        "@fiscode/write": "workspace:*",
         "@tailwindcss/vite": "^4.3.5",
         "@tanstack/react-form": "^1.33.5",
         "@tanstack/react-router": "^1.170.46",
@@ -201,6 +202,24 @@
         "@types/react-dom": "catalog:",
         "tailwindcss": "^4.3.5",
         "typescript": "catalog:",
+      },
+    },
+    "packages/write": {
+      "name": "@fiscode/write",
+      "version": "0.0.0",
+      "bin": {
+        "fiscode-write": "./bin/fiscode-write.ts",
+      },
+      "dependencies": {
+        "@fiscode/core": "workspace:*",
+        "@fiscode/db": "workspace:*",
+        "hono": "^4.13.19",
+        "zod": "catalog:",
+      },
+      "devDependencies": {
+        "@fiscode/config": "workspace:*",
+        "typescript": "catalog:",
+        "vitest": "catalog:",
       },
     },
   },
@@ -376,6 +395,8 @@
     "@fiscode/tax": ["@fiscode/tax@workspace:packages/tax"],
 
     "@fiscode/ui": ["@fiscode/ui@workspace:packages/ui"],
+
+    "@fiscode/write": ["@fiscode/write@workspace:packages/write"],
 
     "@floating-ui/core": ["@floating-ui/core@1.8.0", "", { "dependencies": { "@floating-ui/utils": "^0.2.12" } }, "sha512-0CIZ5itps/8x7BG8dEIhs53BvCUH2PCoogtakwRTut+Arm58sJooJ0AuZhLw2HJYIR5cMLNPBSS728sPho2khQ=="],
 
