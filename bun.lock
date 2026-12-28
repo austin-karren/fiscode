@@ -177,6 +177,16 @@
         "vitest": "catalog:",
       },
     },
+    "packages/to": {
+      "name": "@fiscode/to",
+      "version": "0.0.0",
+      "devDependencies": {
+        "@fiscode/config": "workspace:*",
+        "typescript": "catalog:",
+        "vite": "^8.3.8",
+        "vitest": "catalog:",
+      },
+    },
     "packages/ui": {
       "name": "@fiscode/ui",
       "version": "0.0.0",
@@ -374,6 +384,8 @@
     "@fiscode/db": ["@fiscode/db@workspace:packages/db"],
 
     "@fiscode/tax": ["@fiscode/tax@workspace:packages/tax"],
+
+    "@fiscode/to": ["@fiscode/to@workspace:packages/to"],
 
     "@fiscode/ui": ["@fiscode/ui@workspace:packages/ui"],
 
