@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { mkdtempSync, rmSync } from "node:fs";
+import { chmodSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { setupTestDb, teardownTestDb } from "@fiscode/db/test";
@@ -11,7 +11,7 @@ import {
   invoiceRepo,
   parseWriteEnvelope,
 } from "@fiscode/db/repo";
-import { enqueueWrite, listPendingWrites, markInboxApplied } from "./inbox.ts";
+import { enqueueWrite, listPending, listPendingWrites, markInboxApplied } from "./inbox.ts";
 import { createWriteApp } from "./server.ts";
 
 let sqlite: ReturnType<typeof setupTestDb>;
@@ -25,9 +25,41 @@ afterEach(() => {
   rmSync(dir, { recursive: true, force: true });
 });
 
+const auth = { authorization: "Bearer test-token", host: "127.0.0.1" };
+
 describe("write envelope validation", () => {
   it("refuses a payload with no writes", () => {
     expect(() => parseWriteEnvelope({ v: 1, id: "w1", writes: [] })).toThrow();
+  });
+
+  it("refuses a path-like write id", () => {
+    expect(() =>
+      parseWriteEnvelope({
+        v: 1,
+        id: "../escape",
+        writes: [{ op: "upsert_client", name: "Stott" }],
+      }),
+    ).toThrow();
+  });
+
+  it("refuses marking an invoice paid through upsert_invoice", () => {
+    expect(() =>
+      parseWriteEnvelope({
+        v: 1,
+        id: "w1",
+        writes: [
+          {
+            op: "upsert_invoice",
+            number: "INV-2026-12-001",
+            clientName: "Stott Plumbing",
+            amountCents: 30000,
+            issuedDate: "2026-12-21",
+            dueDate: "2027-01-20",
+            status: "paid",
+          },
+        ],
+      }),
+    ).toThrow();
   });
 
   it("refuses an invoice with a bad date", () => {
@@ -119,6 +151,28 @@ describe("applyWriteEnvelope", () => {
     expect(again.skipped).toBe(true);
     expect(await incomeRepo.list()).toHaveLength(1);
   });
+
+  it("does not insert a second income row when a failed envelope is retried", async () => {
+    const envelope = {
+      v: 1 as const,
+      id: "write_retry_income",
+      writes: [
+        { op: "upsert_income" as const, date: "2026-12-21", amountCents: 300_00 },
+        {
+          op: "upsert_invoice" as const,
+          number: "INV-missing",
+          clientName: "Nobody",
+          amountCents: 100,
+          issuedDate: "2026-12-21",
+          dueDate: "2027-01-20",
+        },
+      ],
+    };
+    await expect(applyWriteEnvelope(envelope)).rejects.toThrow(/No client named/);
+    expect(await incomeRepo.list()).toHaveLength(1);
+    await expect(applyWriteEnvelope(envelope)).rejects.toThrow(/No client named/);
+    expect(await incomeRepo.list()).toHaveLength(1);
+  });
 });
 
 describe("inbox and local API", () => {
@@ -131,14 +185,19 @@ describe("inbox and local API", () => {
     enqueueWrite(dir, body);
     expect(listPendingWrites(dir)).toHaveLength(1);
 
-    const app = createWriteApp(dir);
-    const pending = await app.request("/local-api/writes/pending");
+    const app = createWriteApp(dir, "test-token");
+    const denied = await app.request("/local-api/writes/pending", {
+      headers: { host: "127.0.0.1" },
+    });
+    expect(denied.status).toBe(401);
+
+    const pending = await app.request("/local-api/writes/pending", { headers: auth });
     expect(pending.status).toBe(200);
     expect(((await pending.json()) as { writes: unknown[] }).writes).toHaveLength(1);
 
     const posted = await app.request("/local-api/writes", {
       method: "POST",
-      headers: { "content-type": "application/json" },
+      headers: { ...auth, "content-type": "application/json" },
       body: JSON.stringify({
         v: 1,
         id: "write_api_2",
@@ -147,14 +206,37 @@ describe("inbox and local API", () => {
     });
     expect(posted.status).toBe(201);
 
+    const traversal = await app.request("/local-api/writes/..%2F..%2Fx/ack", {
+      method: "POST",
+      headers: auth,
+    });
+    expect(traversal.status).toBe(400);
+
     const bad = await app.request("/local-api/writes", {
       method: "POST",
-      headers: { "content-type": "application/json" },
+      headers: { ...auth, "content-type": "application/json" },
       body: JSON.stringify({ v: 1, id: "bad", writes: [{ op: "nope" }] }),
     });
     expect(bad.status).toBe(400);
 
     markInboxApplied(dir, "write_api_1");
     expect(listPendingWrites(dir).map((w) => w.id)).toEqual(["write_api_2"]);
+  });
+
+  it("quarantines a bad inbox file and keeps the rest", () => {
+    enqueueWrite(
+      dir,
+      parseWriteEnvelope({
+        v: 1,
+        id: "write_ok",
+        writes: [{ op: "upsert_client", name: "Stott Plumbing" }],
+      }),
+    );
+    writeFileSync(join(dir, "inbox", "broken.json"), "{", "utf8");
+    chmodSync(join(dir, "inbox", "broken.json"), 0o600);
+    const listed = listPending(dir);
+    expect(listed.writes.map((w) => w.id)).toEqual(["write_ok"]);
+    expect(listed.failed).toEqual(["broken.json"]);
+    expect(readdirSync(join(dir, "inbox", "failed"))).toContain("broken.json");
   });
 });

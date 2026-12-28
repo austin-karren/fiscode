@@ -16,10 +16,10 @@ vi.mock("@fiscode/db", () => ({
   isNotFound: () => false,
 }));
 
-import { ingestExternalWrites } from "./inbox-ingest";
+import { applyPendingExternalWrites, listPendingExternalWrites } from "./inbox-ingest";
 
-describe("ingestExternalWrites", () => {
-  it("applies pending envelopes from the local API once", async () => {
+describe("external write inbox", () => {
+  it("lists pending envelopes and applies them only when asked", async () => {
     const fetchMock = vi.fn(async (input: RequestInfo) => {
       const url = String(input);
       if (url.includes("/pending")) {
@@ -33,7 +33,10 @@ describe("ingestExternalWrites", () => {
       return new Response(JSON.stringify({ ok: true }), { status: 200 });
     });
     vi.stubGlobal("fetch", fetchMock);
-    expect(await ingestExternalWrites()).toBe(1);
+    const pending = await listPendingExternalWrites();
+    expect(pending.envelopes).toHaveLength(1);
+    expect(applyWriteEnvelope).not.toHaveBeenCalled();
+    expect(await applyPendingExternalWrites(pending)).toBe(1);
     expect(applyWriteEnvelope).toHaveBeenCalledTimes(1);
     vi.unstubAllGlobals();
   });

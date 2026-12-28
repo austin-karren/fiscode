@@ -53,7 +53,6 @@
         "@fiscode/db": "workspace:*",
         "@fiscode/tax": "workspace:*",
         "@fiscode/ui": "workspace:*",
-        "@fiscode/write": "workspace:*",
         "@tailwindcss/vite": "^4.3.5",
         "@tanstack/react-form": "^1.33.5",
         "@tanstack/react-router": "^1.170.46",

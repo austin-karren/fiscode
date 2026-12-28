@@ -40,7 +40,8 @@
     "format": "oxfmt --write",
     "db:generate": "turbo -F @fiscode/db db:generate",
     "smoke:tax-fetch": "bun packages/tax/scripts/smoke-fetch.ts",
-    "example:csv": "bun packages/csv/scripts/generate-example.ts"
+    "example:csv": "bun packages/csv/scripts/generate-example.ts",
+    "write": "bun packages/write/bin/fiscode-write.ts"
   },
   "devDependencies": {
     "@fiscode/config": "workspace:*",

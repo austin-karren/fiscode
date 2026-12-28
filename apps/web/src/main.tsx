@@ -4,7 +4,6 @@ import { createRoot } from "react-dom/client";
 
 import "./index.css";
 import { boot, prepareVault, runVaultStartup } from "@fiscode/db";
-import { ingestExternalWrites } from "./lib/inbox-ingest";
 import { ThemeProvider } from "@fiscode/ui/components/theme";
 
 import { router } from "./router";
@@ -22,10 +21,6 @@ boot().then(async () => {
   // (ADR 0001 § 10); the job itself, and journal recovery, run in the background below.
   await prepareVault();
   void runVaultStartup();
-  // External CLI/API writes land in a local inbox; merge them before first paint
-  // so a refresh shows the new client, invoice, payment or expense.
-  await ingestExternalWrites().catch((err) => console.error("external writes", err));
-
   // Hydrate the in-memory tax-config overlay from the on-disk cache before
   // the first render so estimates use the freshest numbers we have.
   await hydrateOverlayFromCache();

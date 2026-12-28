@@ -52,6 +52,8 @@ export {
   parseWriteEnvelope,
   writeEnvelopeSchema,
   writeOpSchema,
+  WRITE_ID_RE,
+  withDerivedIds,
   newWriteId,
   WriteError,
   type WriteEnvelope,

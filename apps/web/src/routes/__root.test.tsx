@@ -9,6 +9,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-li
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@tanstack/react-router-devtools", () => ({ TanStackRouterDevtools: () => null }));
+vi.mock("../components/pending-writes-banner", () => ({ PendingWritesBanner: () => null }));
 // The root loader reads the profile from SQLite over OPFS, which jsdom lacks;
 // these tests give the stand-in root their own loader instead.
 vi.mock("@fiscode/db", () => ({

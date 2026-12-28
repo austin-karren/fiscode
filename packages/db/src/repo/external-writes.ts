@@ -19,6 +19,9 @@ import { invoiceRepo } from "./invoices.ts";
 
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use YYYY-MM-DD");
 const centsAmount = z.number().int().positive();
+/** File-safe write and record ids. No slashes, dots, or spaces. */
+export const WRITE_ID_RE = /^[A-Za-z0-9_-]{1,128}$/;
+const writeId = z.string().regex(WRITE_ID_RE, "Use a write id of letters, digits, _ or -");
 
 export const writeOpSchema = z.discriminatedUnion("op", [
   z.object({
@@ -41,7 +44,8 @@ export const writeOpSchema = z.discriminatedUnion("op", [
     dueDate: isoDate,
     paymentMethod: z.string().nullable().optional(),
     notes: z.string().nullable().optional(),
-    status: z.enum(["unpaid", "paid", "void"]).optional(),
+    // paid is refused: payment goes through mark_invoice_paid, which creates income.
+    status: z.enum(["unpaid", "void"]).optional(),
   }),
   z.object({
     op: z.literal("mark_invoice_paid"),
@@ -82,7 +86,7 @@ export const writeOpSchema = z.discriminatedUnion("op", [
 
 export const writeEnvelopeSchema = z.object({
   v: z.literal(1),
-  id: z.string().min(1),
+  id: writeId,
   writes: z.array(writeOpSchema).min(1),
 });
 
@@ -101,24 +105,6 @@ export const parseWriteEnvelope = (raw: unknown): WriteEnvelope => {
     throw new WriteError(parsed.error.issues.map((i) => i.message).join("; "));
   }
   return parsed.data;
-};
-
-const alreadyApplied = async (id: string): Promise<boolean> => {
-  const db = getDb();
-  const rows = await db
-    .select()
-    .from(meta)
-    .where(eq(meta.key, appliedKey(id)))
-    .limit(1);
-  return rows.length > 0;
-};
-
-const markApplied = async (id: string): Promise<void> => {
-  const db = getDb();
-  await db
-    .insert(meta)
-    .values({ key: appliedKey(id), value: new Date().toISOString() })
-    .onConflictDoNothing();
 };
 
 const liveClientByName = async (name: string): Promise<ClientRow | undefined> => {
@@ -186,6 +172,8 @@ const upsertClient = async (op: Extract<WriteOp, { op: "upsert_client" }>): Prom
       await writeHistory("client", op.id, "update", existing, after);
       return after!;
     }
+    const byName = await liveClientByName(op.name);
+    if (byName) return upsertClient({ ...op, id: byName.id });
     return insertWithId(client, "client", {
       id: op.id,
       name: op.name,
@@ -218,7 +206,9 @@ const upsertInvoice = async (
 ): Promise<InvoiceRow> => {
   const clientId = await resolveClientId(op.clientId, op.clientName);
   if (!clientId) throw new WriteError("An invoice needs clientId or clientName.");
-  const existing = op.id ? await invoiceRepo.get(op.id) : await invoiceRepo.getByNumber(op.number);
+  const existing = op.id
+    ? ((await invoiceRepo.get(op.id)) ?? (await invoiceRepo.getByNumber(op.number)))
+    : await invoiceRepo.getByNumber(op.number);
   const fields = {
     number: op.number,
     clientId,
@@ -232,7 +222,14 @@ const upsertInvoice = async (
     incomeId: existing?.incomeId ?? null,
     deletedAt: null,
   };
-  if (existing) return (await invoiceRepo.update(existing.id, fields))!;
+  if (existing) {
+    if (!op.id || existing.id !== op.id) {
+      throw new WriteError(
+        `Invoice ${op.number} already exists. Pass its id to update it, or use a new number.`,
+      );
+    }
+    return (await invoiceRepo.update(existing.id, fields))!;
+  }
   if (op.id) {
     return insertWithId(invoice, "invoice", { id: op.id, ...fields, ...newRowTimestamps() });
   }
@@ -287,7 +284,7 @@ const upsertIncome = async (op: Extract<WriteOp, { op: "upsert_income" }>): Prom
     }
     return insertWithId(income, "income", { id: op.id, ...fields, ...newRowTimestamps() });
   }
-  return insertWithId(income, "income", { id: newId(), ...fields, ...newRowTimestamps() });
+  throw new WriteError("upsert_income needs an id so a retry cannot insert a second row.");
 };
 
 const upsertExpense = async (
@@ -329,7 +326,7 @@ const upsertExpense = async (
     }
     return insertWithId(expense, "expense", { id: op.id, ...fields, ...newRowTimestamps() });
   }
-  return insertWithId(expense, "expense", { id: newId(), ...fields, ...newRowTimestamps() });
+  throw new WriteError("upsert_expense needs an id so a retry cannot insert a second row.");
 };
 
 export type ApplyWriteResult = {
@@ -338,10 +335,42 @@ export type ApplyWriteResult = {
   results: unknown[];
 };
 
-/** Apply one envelope. The same `id` a second time writes nothing. */
+const derivedId = (envelopeId: string, index: number, prefix: string): string =>
+  `${prefix}_${envelopeId}_${index}`.replace(/[^A-Za-z0-9_-]/g, "_").slice(0, 128);
+
+/** Fill missing record ids from the envelope id and op index, so a retry updates the same rows. */
+export const withDerivedIds = (envelope: WriteEnvelope): WriteEnvelope => ({
+  ...envelope,
+  writes: envelope.writes.map((op, index) => {
+    if (op.op === "upsert_client" && !op.id)
+      return { ...op, id: derivedId(envelope.id, index, "cl") };
+    if (op.op === "upsert_invoice" && !op.id)
+      return { ...op, id: derivedId(envelope.id, index, "inv") };
+    if (op.op === "upsert_income" && !op.id)
+      return { ...op, id: derivedId(envelope.id, index, "in") };
+    if (op.op === "upsert_expense" && !op.id)
+      return { ...op, id: derivedId(envelope.id, index, "ex") };
+    return op;
+  }),
+});
+
+const claimEnvelope = async (id: string): Promise<"apply" | "skip"> => {
+  const db = getDb();
+  const key = appliedKey(id);
+  const [row] = await db.select().from(meta).where(eq(meta.key, key)).limit(1);
+  if (row?.value === "applied") return "skip";
+  if (!row) {
+    await db.insert(meta).values({ key, value: "pending" }).onConflictDoNothing();
+    const [again] = await db.select().from(meta).where(eq(meta.key, key)).limit(1);
+    if (again?.value === "applied") return "skip";
+  }
+  return "apply";
+};
+
+/** Apply one envelope. The same `id` a second time writes nothing once it has finished. */
 export const applyWriteEnvelope = async (raw: unknown): Promise<ApplyWriteResult> => {
-  const envelope = parseWriteEnvelope(raw);
-  if (await alreadyApplied(envelope.id)) {
+  const envelope = withDerivedIds(parseWriteEnvelope(raw));
+  if ((await claimEnvelope(envelope.id)) === "skip") {
     return { id: envelope.id, skipped: true, results: [] };
   }
   const results: unknown[] = [];
@@ -364,7 +393,11 @@ export const applyWriteEnvelope = async (raw: unknown): Promise<ApplyWriteResult
         break;
     }
   }
-  await markApplied(envelope.id);
+  const db = getDb();
+  await db
+    .insert(meta)
+    .values({ key: appliedKey(envelope.id), value: "applied" })
+    .onConflictDoUpdate({ target: meta.key, set: { value: "applied" } });
   return { id: envelope.id, skipped: false, results };
 };
 
