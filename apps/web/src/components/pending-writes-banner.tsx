@@ -40,8 +40,14 @@ export function PendingWritesBanner() {
           {count === 1 ? "1 external write is waiting" : `${count} external writes are waiting`}
         </span>
         <span className="text-muted-foreground">
-          Review them before they change clients, invoices, income or expenses.
+          Nothing is applied until you confirm. These writes change clients, invoices, income or
+          expenses.
         </span>
+        {pending?.envelopes.map((envelope) => (
+          <span key={envelope.id} className="text-muted-foreground">
+            {envelope.id}: {envelope.writes.map((write) => write.op).join(", ")}
+          </span>
+        ))}
         {note ? <span className="text-destructive">{note}</span> : null}
       </span>
       {count > 0 ? (
